@@ -15,7 +15,7 @@ from backend.main import (
 
 
 def run_smoke_test() -> None:
-    """Call every endpoint in real mode (and verify USE_MOCK fallback)."""
+    """Call every endpoint in real mode (including /burn and /demo with storm)."""
     os.environ["USE_MOCK"] = "false"
 
     assert health()["ok"] is True
@@ -32,19 +32,20 @@ def run_smoke_test() -> None:
     conj = get_conjunctions(norad_id=25544, hours=1, weather="quiet")
     assert isinstance(conj, list)
 
-    # Second call hits 10-min screening cache
-    conj_storm = get_conjunctions(norad_id=25544, hours=1, weather="storm")
-    assert isinstance(conj_storm, list)
+    demo_quiet = {c.sat_b.name: c for c in get_demo(weather="quiet")}
+    demo_storm = {c.sat_b.name: c for c in get_demo(weather="storm")}
+    assert demo_quiet["DEMO-ROCKET-STAGE"].level == "WATCH"
+    assert demo_storm["DEMO-ROCKET-STAGE"].level == "HIGH"
 
-    burn = post_burn(BurnRequest(conjunction_id="conj-25544-49114"))
-    assert burn.dv_ms == 0.03
-
-    demo = get_demo()
-    assert len(demo) >= 1 and demo[0].level == "HIGH"
+    target_conj = conj[0] if conj else demo_quiet["DEMO-DEBRIS-ALPHA"]
+    burn = post_burn(BurnRequest(conjunction_id=target_conj.id))
+    assert burn.pc_after < burn.pc_before
+    assert burn.fuel_g > 0.0
 
     print(
         f"SMOKE_OK | sats={len(sats)} | orbit_pts={len(orbit)} | "
-        f"conj_1h={len(conj)} | storm_kp={sw_storm.kp} | burn_dv={burn.dv_ms}"
+        f"conj_1h={len(conj)} | storm_kp={sw_storm.kp} | "
+        f"burn_dv={burn.dv_ms} | fuel_g={burn.fuel_g} | demo_storm=HIGH"
     )
 
 

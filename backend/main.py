@@ -13,12 +13,18 @@ from pydantic import BaseModel
 try:
     from backend.models import BurnResult, Conjunction, SatRef, SpaceWeather
     from backend.risk.build import build_conjunctions
+    from backend.risk.burn import plan_burn
+    from backend.risk.demo import demo_conjunctions
+    from backend.risk.rescreen import rescreen_after_burn
     from backend.risk.spaceweather import get_space_weather
     from backend.screening.screen import find_conjunctions
     from backend.screening.tracks import orbit_track, popular_satellites
 except ImportError:  # pragma: no cover - supports running from backend/
     from models import BurnResult, Conjunction, SatRef, SpaceWeather
     from risk.build import build_conjunctions
+    from risk.burn import plan_burn
+    from risk.demo import demo_conjunctions
+    from risk.rescreen import rescreen_after_burn
     from risk.spaceweather import get_space_weather
     from screening.screen import find_conjunctions
     from screening.tracks import orbit_track, popular_satellites
@@ -146,16 +152,37 @@ def get_orbit(
 
 @app.post("/burn", response_model=BurnResult)
 def post_burn(req: BurnRequest) -> BurnResult:
-    """Plan an avoidance burn for a given conjunction ID (mock in L3)."""
-    data = _load_mock("burn.json")
-    data["conjunction_id"] = req.conjunction_id
-    return BurnResult(**data)
+    """Plan an avoidance burn for a given conjunction ID."""
+    if _use_mock():
+        data = _load_mock("burn.json")
+        data["conjunction_id"] = req.conjunction_id
+        return BurnResult(**data)
+
+    conj = _CONJUNCTION_CACHE.get(req.conjunction_id)
+    if conj is None:
+        fallback_items = demo_conjunctions("live") + [
+            Conjunction(**item) for item in (_load_mock("demo.json") + _load_mock("conjunctions.json"))
+        ]
+        for item in fallback_items:
+            _CONJUNCTION_CACHE[item.id] = item
+        conj = _CONJUNCTION_CACHE.get(req.conjunction_id)
+    if conj is None:
+        raise HTTPException(status_code=404, detail=f"Conjunction {req.conjunction_id} not found.")
+
+    result = plan_burn(conj)
+    result.new_conjunctions = rescreen_after_burn(result, conj)
+    return result
 
 
 @app.get("/demo", response_model=list[Conjunction])
-def get_demo() -> list[Conjunction]:
-    """Return seeded demo scenario with a guaranteed HIGH-risk event (mock in L3)."""
-    conjs = [Conjunction(**item) for item in _load_mock("demo.json")]
+def get_demo(
+    weather: str = Query("live", pattern="^(live|storm|quiet)$"),
+) -> list[Conjunction]:
+    """Return seeded demo scenario with a guaranteed HIGH-risk event."""
+    if _use_mock():
+        conjs = [Conjunction(**item) for item in _load_mock("demo.json")]
+    else:
+        conjs = demo_conjunctions(weather=weather)
     for c in conjs:
         _CONJUNCTION_CACHE[c.id] = c
     return conjs
