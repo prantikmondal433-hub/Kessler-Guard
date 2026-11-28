@@ -140,8 +140,8 @@ export function flyToOrbit(positions) {
   if (!viewer || !positions || positions.length === 0) return;
   const boundingSphere = BoundingSphere.fromPoints(positions);
   viewer.camera.flyToBoundingSphere(boundingSphere, {
-    offset: new HeadingPitchRange(0.0, CesiumMath.toRadians(-35.0), boundingSphere.radius * 2.2),
-    duration: 1.8
+    offset: new HeadingPitchRange(0.0, CesiumMath.toRadians(-90.0), boundingSphere.radius * 2.4),
+    duration: 1.5
   });
 }
 
@@ -287,16 +287,16 @@ export function showEncounter(conjunction) {
     }
   });
 
-  // 4. Smooth camera fly-to framing both objects
+  // 4. Smooth camera fly-to centered on both objects
   const midLon = (encPoint.lon + offsetLon) / 2;
   const midLat = (encPoint.lat + offsetLat) / 2;
   viewer.camera.flyTo({
-    destination: Cartesian3.fromDegrees(midLon, midLat, (encPoint.alt_km + 1500) * 1000),
+    destination: Cartesian3.fromDegrees(midLon, midLat, ((encPoint.alt_km || 400) + 2800) * 1000),
     orientation: {
       heading: CesiumMath.toRadians(0.0),
-      pitch: CesiumMath.toRadians(-45.0),
+      pitch: CesiumMath.toRadians(-90.0),
       roll: 0.0
     },
-    duration: 1.8
+    duration: 1.5
   });
 }
