@@ -867,6 +867,11 @@
     </div>
   </header>
 
+  <div id="apiErrorBanner" role="alert" style="display: none; background: rgba(239, 68, 68, 0.16); border: 1px solid var(--risk-high); border-radius: var(--radius-card); padding: 8px 14px; color: #fff; font-size: 0.85rem; align-items: center; justify-content: space-between; gap: 12px;">
+    <span id="apiErrorText">Backend connection issue.</span>
+    <button id="apiErrorDismiss" type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 0.75rem;">Dismiss</button>
+  </div>
+
   <main class="workspace">
     <!-- Left: Conjunctions List -->
     <section class="panel" id="conjunctionsPanel">

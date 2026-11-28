@@ -258,7 +258,9 @@ export function renderBurnSuccess(burnResult) {
   }
 
   // Delta-v in m/s & Propellant fuel in grams
-  const dvVal = typeof burnResult.dv_ms === 'number' ? burnResult.dv_ms.toFixed(2) : burnResult.dv_ms;
+  const dvVal = typeof burnResult.dv_ms === 'number'
+    ? (burnResult.dv_ms < 0.1 ? burnResult.dv_ms.toFixed(3) : burnResult.dv_ms.toFixed(2))
+    : burnResult.dv_ms;
   const fuelVal = typeof burnResult.fuel_g === 'number' ? burnResult.fuel_g.toFixed(1) : burnResult.fuel_g;
 
   if (elements.statDv) {
@@ -336,8 +338,10 @@ export function renderBurnSuccess(burnResult) {
       const row = document.createElement('div');
       const isSelected = alt.lead_h === leadH;
       row.className = `alt-row ${isSelected ? 'selected' : ''}`;
-      const leadStr = typeof alt.lead_h === 'number' ? `T - ${alt.lead_h} h` : (alt.lead_time || 'T - 18 h');
-      const dvStr = typeof alt.dv_ms === 'number' ? `${alt.dv_ms.toFixed(2)} m/s` : alt.dv_ms;
+      const leadStr = alt.label || (typeof alt.lead_h === 'number' ? `T - ${alt.lead_h} h` : (alt.lead_time || 'T - 18 h'));
+      const dvStr = typeof alt.dv_ms === 'number'
+        ? `${alt.dv_ms < 0.1 ? alt.dv_ms.toFixed(3) : alt.dv_ms.toFixed(2)} m/s`
+        : alt.dv_ms;
       const fuelStr = typeof alt.fuel_g === 'number' ? `${alt.fuel_g.toFixed(1)} g` : alt.fuel_g;
       const noteStr = alt.note || 'Alternative maneuver';
 

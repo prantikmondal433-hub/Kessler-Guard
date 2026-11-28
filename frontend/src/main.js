@@ -73,9 +73,17 @@ async function onWeatherChange(weatherCondition) {
 async function reloadConjunctions() {
   showConjunctionsSkeleton();
   const weather = getIsStormSimulated() ? 'storm' : null;
+  const prevLevels = new Map(currentConjunctions.map(c => [c.id, c.level]));
+  const rank = { LOW: 0, WATCH: 1, HIGH: 2 };
   try {
-    const conjunctions = isDemoMode ? await getDemo() : await getConjunctions(currentNorad, 72, weather);
-    currentConjunctions = conjunctions || [];
+    const raw = isDemoMode ? await getDemo(weather) : await getConjunctions(currentNorad, 72, weather);
+    currentConjunctions = (raw || []).map((c) => {
+      const prev = prevLevels.get(c.id);
+      if (weather === 'storm' && prev && (rank[c.level] || 0) > (rank[prev] || 0)) {
+        return { ...c, escalated: true, previous_level: prev };
+      }
+      return c;
+    });
     conjunctionsTitle.textContent = `Conjunctions (${currentConjunctions.length})`;
     renderConjunctions(
       currentConjunctions,
