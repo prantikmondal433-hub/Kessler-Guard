@@ -7,10 +7,13 @@ import {
   Cartesian2,
   Color,
   PolylineGlowMaterialProperty,
+  PolylineDashMaterialProperty,
   Ion,
   Math as CesiumMath,
   HeadingPitchRange,
-  BoundingSphere
+  BoundingSphere,
+  CallbackProperty,
+  LabelStyle
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 
@@ -19,6 +22,8 @@ let currentOrbitEntity = null;
 let currentSatEntity = null;
 let encounterMarkerEntity = null;
 let secondarySatEntity = null;
+let missVectorEntity = null;
+let currentOrbitPoints = [];
 
 /**
  * Initialize Cesium 3D Globe with a dark cinematic theme and no UI clutter
@@ -47,14 +52,14 @@ export function initGlobe(containerId = 'cesiumContainer') {
   const scene = viewer.scene;
   scene.globe.baseColor = Color.fromCssColorString('#0B1026');
   scene.backgroundColor = Color.fromCssColorString('#05070F');
-  
+
   if (scene.skyAtmosphere) {
     scene.skyAtmosphere.show = true;
     scene.skyAtmosphere.hueShift = -0.1;
     scene.skyAtmosphere.saturationShift = 0.2;
   }
 
-  // Initial camera view: angled view of Earth
+  // Initial camera view
   viewer.camera.setView({
     destination: Cartesian3.fromDegrees(20.0, 15.0, 18000000.0)
   });
@@ -64,13 +69,16 @@ export function initGlobe(containerId = 'cesiumContainer') {
 
 /**
  * Draw or update the satellite orbit as a glowing polyline
- * @param {Array<{lat: number, lon: number, alt_km: number}>} trackPoints
+ * @param {Array<{lat: number, lon: number, alt_km: number, t_iso?: string}>} trackPoints
  * @param {string} satName
  */
 export function drawOrbit(trackPoints, satName = 'Primary Satellite') {
   if (!viewer || !trackPoints || trackPoints.length === 0) return;
 
-  // Remove previous orbit entity
+  currentOrbitPoints = trackPoints;
+
+  // Clean up previous entities
+  clearEncounter();
   if (currentOrbitEntity) {
     viewer.entities.remove(currentOrbitEntity);
     currentOrbitEntity = null;
@@ -84,7 +92,7 @@ export function drawOrbit(trackPoints, satName = 'Primary Satellite') {
     Cartesian3.fromDegrees(pt.lon, pt.lat, (pt.alt_km || 400) * 1000)
   );
 
-  // Glowing polyline for orbit
+  // Glowing polyline for orbit track
   currentOrbitEntity = viewer.entities.add({
     name: `${satName} Orbit Track`,
     polyline: {
@@ -98,7 +106,7 @@ export function drawOrbit(trackPoints, satName = 'Primary Satellite') {
     }
   });
 
-  // Current satellite position point marker
+  // Current primary satellite position
   const firstPt = trackPoints[0];
   const satPos = Cartesian3.fromDegrees(firstPt.lon, firstPt.lat, (firstPt.alt_km || 400) * 1000);
 
@@ -138,42 +146,157 @@ export function flyToOrbit(positions) {
 }
 
 /**
- * Fly to a specific encounter position and show pulsing marker
+ * Clear existing encounter markers
  */
-export function showEncounter(lat, lon, altKm = 400, riskLevel = 'HIGH', label = 'Close Approach') {
+export function clearEncounter() {
   if (!viewer) return;
-
   if (encounterMarkerEntity) {
     viewer.entities.remove(encounterMarkerEntity);
     encounterMarkerEntity = null;
   }
+  if (secondarySatEntity) {
+    viewer.entities.remove(secondarySatEntity);
+    secondarySatEntity = null;
+  }
+  if (missVectorEntity) {
+    viewer.entities.remove(missVectorEntity);
+    missVectorEntity = null;
+  }
+}
 
-  const encounterPos = Cartesian3.fromDegrees(lon, lat, altKm * 1000);
-  const markerColor = riskLevel === 'HIGH' ? Color.fromCssColorString('#EF4444')
-    : riskLevel === 'WATCH' ? Color.fromCssColorString('#F59E0B')
-    : Color.fromCssColorString('#22C55E');
+/**
+ * Find position on orbit track corresponding to TCA
+ */
+function getEncounterPosition(tcaIso) {
+  if (!currentOrbitPoints || currentOrbitPoints.length === 0) {
+    return { lat: 15.0, lon: 30.0, alt_km: 418.0 };
+  }
 
+  // If orbit has timestamps, map TCA time modulo orbit duration
+  if (tcaIso && currentOrbitPoints[0].t_iso) {
+    const tStart = new Date(currentOrbitPoints[0].t_iso).getTime();
+    const tEnd = new Date(currentOrbitPoints[currentOrbitPoints.length - 1].t_iso).getTime();
+    const duration = Math.max(tEnd - tStart, 90 * 60 * 1000); // at least ~90 min
+    const tcaTime = new Date(tcaIso).getTime();
+
+    const elapsed = tcaTime - tStart;
+    const modulo = ((elapsed % duration) + duration) % duration;
+    const fraction = modulo / duration;
+    const targetIdx = Math.min(
+      Math.floor(fraction * currentOrbitPoints.length),
+      currentOrbitPoints.length - 1
+    );
+    return currentOrbitPoints[targetIdx];
+  }
+
+  // Fallback: pick mid-track
+  return currentOrbitPoints[Math.floor(currentOrbitPoints.length / 2)];
+}
+
+/**
+ * Fly camera to encounter and show pulsing marker + second object
+ * @param {Object} conjunction
+ */
+export function showEncounter(conjunction) {
+  if (!viewer || !conjunction) return;
+
+  clearEncounter();
+
+  const encPoint = getEncounterPosition(conjunction.tca_iso);
+  const primaryPos = Cartesian3.fromDegrees(
+    encPoint.lon,
+    encPoint.lat,
+    (encPoint.alt_km || 400) * 1000
+  );
+
+  // Position for second object slightly offset to visualize encounter & miss distance
+  // Offset visually by ~0.8-1.5 degrees in lon/lat so visible in 3D orbit scale
+  const offsetLon = encPoint.lon + 0.35;
+  const offsetLat = encPoint.lat + 0.25;
+  const offsetAltKm = (encPoint.alt_km || 400) + (conjunction.miss_km > 5 ? 10 : 4);
+  const secondaryPos = Cartesian3.fromDegrees(offsetLon, offsetLat, offsetAltKm * 1000);
+
+  // Color semantics
+  const level = (conjunction.level || 'HIGH').toUpperCase();
+  const levelColorHex = level === 'HIGH' ? '#EF4444' : level === 'WATCH' ? '#F59E0B' : '#22C55E';
+  const cesiumColor = Color.fromCssColorString(levelColorHex);
+
+  const startTime = Date.now();
+
+  // 1. Pulsing Close-Approach Marker on Primary Satellite
   encounterMarkerEntity = viewer.entities.add({
-    name: label,
-    position: encounterPos,
+    name: `Close Approach: ${conjunction.sat_b.name}`,
+    position: primaryPos,
     point: {
-      pixelSize: 14,
-      color: markerColor,
+      pixelSize: new CallbackProperty(() => {
+        const t = (Date.now() - startTime) / 1000;
+        return 14 + 6 * Math.sin(t * 5); // Smooth pulse 8px to 20px
+      }, false),
+      color: cesiumColor,
       outlineColor: Color.WHITE,
       outlineWidth: 2
     },
     label: {
-      text: `⚠ ${label}`,
-      font: '13px "JetBrains Mono", monospace',
-      fillColor: markerColor,
-      pixelOffset: new Cartesian2(0, -22),
+      text: `⚠ CLOSE APPROACH (${conjunction.miss_km} km)\nTCA: ${new Date(conjunction.tca_iso).toUTCString().slice(17, 22)} UTC`,
+      font: 'bold 12px "JetBrains Mono", monospace',
+      style: LabelStyle.FILL_AND_OUTLINE,
+      fillColor: cesiumColor,
+      outlineColor: Color.BLACK,
+      outlineWidth: 3,
+      pixelOffset: new Cartesian2(0, -28),
       showBackground: true,
-      backgroundColor: Color.fromCssColorString('rgba(14, 18, 48, 0.9)')
+      backgroundColor: Color.fromCssColorString('rgba(14, 18, 48, 0.9)'),
+      backgroundPadding: new Cartesian2(8, 4)
     }
   });
 
+  // 2. Second Object Entity (Target Sat / Debris)
+  secondarySatEntity = viewer.entities.add({
+    name: conjunction.sat_b.name,
+    position: secondaryPos,
+    point: {
+      pixelSize: 10,
+      color: Color.fromCssColorString('#EF4444'),
+      outlineColor: Color.fromCssColorString('#FCA5A5'),
+      outlineWidth: 1.5
+    },
+    label: {
+      text: `OBJECT B: ${conjunction.sat_b.name} (NORAD ${conjunction.sat_b.norad})\nRel Speed: ${conjunction.rel_speed_kms} km/s`,
+      font: '11px "JetBrains Mono", monospace',
+      style: LabelStyle.FILL_AND_OUTLINE,
+      fillColor: Color.WHITE,
+      outlineColor: Color.BLACK,
+      outlineWidth: 2,
+      pixelOffset: new Cartesian2(0, 26),
+      showBackground: true,
+      backgroundColor: Color.fromCssColorString('rgba(239, 68, 68, 0.3)'),
+      backgroundPadding: new Cartesian2(6, 4)
+    }
+  });
+
+  // 3. Dashed Encounter Vector connecting sat_a and sat_b
+  missVectorEntity = viewer.entities.add({
+    name: 'Miss Distance Vector',
+    polyline: {
+      positions: [primaryPos, secondaryPos],
+      width: 2,
+      material: new PolylineDashMaterialProperty({
+        color: cesiumColor,
+        dashLength: 16
+      })
+    }
+  });
+
+  // 4. Smooth camera fly-to framing both objects
+  const midLon = (encPoint.lon + offsetLon) / 2;
+  const midLat = (encPoint.lat + offsetLat) / 2;
   viewer.camera.flyTo({
-    destination: Cartesian3.fromDegrees(lon, lat, (altKm + 1800) * 1000),
-    duration: 1.5
+    destination: Cartesian3.fromDegrees(midLon, midLat, (encPoint.alt_km + 1500) * 1000),
+    orientation: {
+      heading: CesiumMath.toRadians(0.0),
+      pitch: CesiumMath.toRadians(-45.0),
+      roll: 0.0
+    },
+    duration: 1.8
   });
 }
