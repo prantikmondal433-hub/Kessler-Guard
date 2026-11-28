@@ -1,11 +1,13 @@
-"""FastAPI entrypoint for Kessler Guard (L3: real screening, risk, spaceweather, orbit, satellites)."""
+"""FastAPI entrypoint for Kessler Guard (with shared 72h catalog propagation cache)."""
 
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import time
 from typing import Any
 
+import numpy as np
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -17,7 +19,9 @@ try:
     from backend.risk.demo import demo_conjunctions
     from backend.risk.rescreen import rescreen_after_burn
     from backend.risk.spaceweather import get_space_weather
-    from backend.screening.screen import find_conjunctions
+    from backend.screening.data_loader import load_catalog
+    from backend.screening.propagate import EARTH_RADIUS_KM, build_time_grid, propagate_catalog
+    from backend.screening.screen import COARSE_STEP_S, _jd_to_datetime, _sgp4_at, find_conjunctions, screen_track
     from backend.screening.tracks import orbit_track, popular_satellites
 except ImportError:  # pragma: no cover - supports running from backend/
     from models import BurnResult, Conjunction, SatRef, SpaceWeather
@@ -26,13 +30,17 @@ except ImportError:  # pragma: no cover - supports running from backend/
     from risk.demo import demo_conjunctions
     from risk.rescreen import rescreen_after_burn
     from risk.spaceweather import get_space_weather
-    from screening.screen import find_conjunctions
+    from screening.data_loader import load_catalog
+    from screening.propagate import EARTH_RADIUS_KM, build_time_grid, propagate_catalog
+    from screening.screen import COARSE_STEP_S, _jd_to_datetime, _sgp4_at, find_conjunctions, screen_track
     from screening.tracks import orbit_track, popular_satellites
 
 MOCK_DIR = Path(__file__).resolve().parent / "mock"
 SCREENING_CACHE_TTL_S = 600.0
+MAX_CACHED_HOURS = 72
 
 _SCREENING_CACHE: dict[tuple[int, int], tuple[float, dict[str, Any]]] = {}
+_CATALOG_PROP_CACHE: dict[str, Any] = {}
 _CONJUNCTION_CACHE: dict[str, Conjunction] = {}
 
 
@@ -41,7 +49,7 @@ def _use_mock() -> bool:
     return os.getenv("USE_MOCK", "false").lower() in {"1", "true", "yes"}
 
 
-app = FastAPI(title="Kessler Guard API", version="0.3.0")
+app = FastAPI(title="Kessler Guard API", version="0.3.1")
 
 app.add_middleware(
     CORSMiddleware,
@@ -65,14 +73,94 @@ def _load_mock(filename: str) -> Any:
         return json.load(handle)
 
 
+def _get_propagated_catalog() -> dict[str, Any]:
+    """Propagate the full 72h catalog once and cache it for 10 minutes."""
+    now_mono = time.monotonic()
+    if _CATALOG_PROP_CACHE and (now_mono - _CATALOG_PROP_CACHE["ts"]) < SCREENING_CACHE_TTL_S:
+        return _CATALOG_PROP_CACHE
+
+    catalog = load_catalog()
+    start = datetime.now(timezone.utc)
+    jd_arr, fr_arr, dt_list = build_time_grid(start, hours=MAX_CACHED_HOURS, step_seconds=COARSE_STEP_S)
+    prop_result = propagate_catalog([e.satrec for e in catalog], jd_arr, fr_arr)
+
+    catalog_meta = [
+        {"norad": catalog[vi].norad, "name": catalog[vi].name, "satrec": catalog[vi].satrec}
+        for vi in prop_result.valid_indices
+    ]
+    norad_to_pos_idx = {catalog[vi].norad: pos_idx for pos_idx, vi in enumerate(prop_result.valid_indices)}
+    norad_to_entry = {e.norad: e for e in catalog}
+
+    _CATALOG_PROP_CACHE.clear()
+    _CATALOG_PROP_CACHE.update({
+        "ts": now_mono,
+        "start": start,
+        "dt_list": dt_list,
+        "positions": prop_result.positions,
+        "catalog_meta": catalog_meta,
+        "norad_to_pos_idx": norad_to_pos_idx,
+        "norad_to_entry": norad_to_entry,
+    })
+    return _CATALOG_PROP_CACHE
+
+
+def _fast_find_conjunctions(norad_id: int, hours: int) -> dict[str, Any]:
+    """Screen one satellite using the shared propagated catalog (fast dropdown switches)."""
+    if hours > MAX_CACHED_HOURS:
+        return find_conjunctions(norad_id, hours=hours)
+
+    cache = _get_propagated_catalog()
+    entry = cache["norad_to_entry"].get(norad_id)
+    if entry is None:
+        raise ValueError(f"NORAD {norad_id} not found in catalog.")
+    pos_idx = cache["norad_to_pos_idx"].get(norad_id)
+    if pos_idx is None:
+        raise ValueError(f"NORAD {norad_id} propagation failed — object may have decayed.")
+
+    n_steps = min(len(cache["dt_list"]), max(2, int(hours * 3600 / COARSE_STEP_S) + 1))
+    times = cache["dt_list"][:n_steps]
+    cat_positions = cache["positions"][:, :n_steps, :]
+    prim_positions = cat_positions[pos_idx]
+
+    conjunctions = screen_track(
+        primary_track=prim_positions,
+        times=times,
+        catalog_positions=cat_positions,
+        catalog_meta=cache["catalog_meta"],
+        exclude_norad={norad_id},
+        primary_satrec=entry.satrec,
+    )
+
+    epoch_dt = _jd_to_datetime(entry.satrec.jdsatepoch, entry.satrec.jdsatepochF)
+    tle_age_days = (datetime.now(timezone.utc) - epoch_dt).total_seconds() / 86400.0
+    if conjunctions:
+        tca_dt = datetime.strptime(conjunctions[0]["tca_iso"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        pos_at_tca, _ = _sgp4_at(entry.satrec, tca_dt)
+        altitude_km = float(np.linalg.norm(pos_at_tca) - EARTH_RADIUS_KM)
+    else:
+        pos_now, _ = _sgp4_at(entry.satrec, cache["start"])
+        altitude_km = float(np.linalg.norm(pos_now) - EARTH_RADIUS_KM)
+
+    return {
+        "primary_info": {
+            "norad": entry.norad,
+            "name": entry.name,
+            "altitude_km": altitude_km,
+            "bstar": float(entry.satrec.bstar),
+            "tle_age_days": tle_age_days,
+        },
+        "conjunctions": conjunctions,
+    }
+
+
 def _cached_find_conjunctions(norad_id: int, hours: int) -> dict[str, Any]:
-    """Return cached find_conjunctions result if <10 min old, else compute and cache."""
+    """Return cached screening result if <10 min old, else compute via shared catalog."""
     key = (norad_id, hours)
     now = time.monotonic()
     entry = _SCREENING_CACHE.get(key)
     if entry is not None and (now - entry[0]) < SCREENING_CACHE_TTL_S:
         return entry[1]
-    result = find_conjunctions(norad_id, hours=hours)
+    result = _fast_find_conjunctions(norad_id, hours)
     _SCREENING_CACHE[key] = (now, result)
     return result
 
