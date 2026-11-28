@@ -8,7 +8,9 @@
     "rel_speed_kms": 12.1,
     "pc": 0.00048,
     "level": "HIGH",
-    "explain": "Demo mode: DEMO-DEBRIS-ALPHA may pass 0.35 km from ISS (ZARYA) in 41 hours (estimated risk 1 in 2,083)."
+    "explain": "Demo mode: DEMO-DEBRIS-ALPHA may pass 0.35 km from ISS (ZARYA) in 41 hours (estimated risk 1 in 2,083).",
+    "sigma_km": 1.15,
+    "sigma_note": "TLE age 1.2 d, space weather QUIET, altitude 416 km, BSTAR 1.1e-4"
   },
   {
     "id": "demo-25544-99902",
@@ -19,6 +21,8 @@
     "rel_speed_kms": 9.5,
     "pc": 0.0000062,
     "level": "WATCH",
-    "explain": "Demo mode: DEMO-ROCKET-STAGE may pass 2.1 km from ISS (ZARYA) in 58 hours (estimated risk 1 in 161,290)."
+    "explain": "Demo mode: DEMO-ROCKET-STAGE may pass 2.1 km from ISS (ZARYA) in 58 hours (estimated risk 1 in 161,290).",
+    "sigma_km": 1.32,
+    "sigma_note": "TLE age 1.2 d, space weather QUIET, altitude 418 km, BSTAR 9.0e-5"
   }
 ]

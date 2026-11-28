@@ -1,6 +1,7 @@
 # AGENTS.md — Kessler Guard (shared rules for ALL agents)
 
 Save this at the repo root. If Antigravity does not read it automatically, paste it at the start of every agent session.
+Read NEXT_PROMPTS.md for current tasks and ownership.
 
 ## Project
 Kessler Guard: free collision early-warning + burn planner for CubeSat teams.
@@ -17,7 +18,7 @@ kessler-guard/
     main.py              <- LEAD (wiring only)
     models.py            <- LEAD (shared data shapes, hour 1)
     screening/           <- MEMBER A
-    risk/                <- MEMBER B
+    risk/                <- LEAD (risk.py, config.py, build.py, spaceweather.py, fake_input.py) & MEMBER A (burn.py, rescreen.py, demo.py)
     data/                <- A writes cache; tle_snapshot.json committed as offline fallback
     mock/                <- LEAD (fake JSON so frontend is never blocked)
   frontend/              <- MEMBER C (design from LEAD)
@@ -37,6 +38,8 @@ class Conjunction(BaseModel):
     pc: float                # ESTIMATED collision probability
     level: str               # "HIGH" | "WATCH" | "LOW"
     explain: str             # plain-English sentence
+    sigma_km: float | None = None
+    sigma_note: str | None = None
 class BurnResult(BaseModel):
     conjunction_id: str
     dv_ms: float
@@ -46,15 +49,28 @@ class BurnResult(BaseModel):
     pc_before: float
     pc_after: float
     new_conjunctions: list[Conjunction]
+    burn_lead_h: float | None = None
+    fuel_naive_g: float | None = None
+    fuel_saved_pct: float | None = None
+    propulsion: str | None = None
+    alternatives: list[dict] = []  # each {label, dv_ms, fuel_g, note}
+class SpaceWeather(BaseModel):
+    f107: float
+    kp: float
+    status: str              # "QUIET" | "ACTIVE" | "STORM"
+    drag_factor: float
+    source: str              # "live" | "cached" | "simulated"
+    updated_iso: str
 ```
 
 ## API contract (frontend and backend both follow this exactly)
 - GET  /health -> {"ok": true}
 - GET  /satellites -> [{norad, name}]  (about 50 popular CubeSats/sats for the dropdown)
-- GET  /conjunctions?norad_id=25544&hours=72 -> list[Conjunction]
+- GET  /conjunctions?norad_id=25544&hours=72&weather=live|storm|quiet -> list[Conjunction]
 - GET  /orbit/{norad_id}?minutes=100 -> [{t_iso, lat, lon, alt_km}]
 - POST /burn  body {"conjunction_id": "..."} -> BurnResult
 - GET  /demo -> list[Conjunction]  (seeded demo scenario, always has one HIGH event)
+- GET  /spaceweather?simulate=live|storm|quiet -> SpaceWeather
 - Mock versions of all of these exist in backend/mock/*.json from hour 1.
 
 ## Coding rules

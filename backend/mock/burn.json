@@ -1,10 +1,28 @@
 {
   "conjunction_id": "conj-25544-49114",
-  "dv_ms": 0.42,
+  "dv_ms": 0.03,
   "direction": "along-track",
   "burn_time_iso": "2026-11-29T16:00:00Z",
-  "fuel_g": 2.9,
+  "fuel_g": 0.2,
   "pc_before": 0.00032,
   "pc_after": 0.00000041,
-  "new_conjunctions": []
+  "new_conjunctions": [],
+  "burn_lead_h": 18.0,
+  "fuel_naive_g": 1.8,
+  "fuel_saved_pct": 89.0,
+  "propulsion": "cold_gas",
+  "alternatives": [
+    {
+      "label": "T-2h",
+      "dv_ms": 0.27,
+      "fuel_g": 1.8,
+      "note": "Last-minute burn; highest propellant cost."
+    },
+    {
+      "label": "T-30h",
+      "dv_ms": 0.02,
+      "fuel_g": 0.1,
+      "note": "earlier burn means older data, re-check with a fresh TLE"
+    }
+  ]
 }

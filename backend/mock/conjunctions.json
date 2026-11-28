@@ -8,7 +8,9 @@
     "rel_speed_kms": 11.4,
     "pc": 0.00032,
     "level": "HIGH",
-    "explain": "DEBRIS-7714 may pass 0.42 km from ISS (ZARYA) in 41 hours (estimated risk 1 in 3,125)."
+    "explain": "DEBRIS-7714 may pass 0.42 km from ISS (ZARYA) in 41 hours (estimated risk 1 in 3,125).",
+    "sigma_km": 1.18,
+    "sigma_note": "TLE age 1.4 d, space weather QUIET, altitude 416 km, BSTAR 1.2e-4"
   },
   {
     "id": "conj-25544-39228",
@@ -19,7 +21,9 @@
     "rel_speed_kms": 9.8,
     "pc": 0.000008,
     "level": "WATCH",
-    "explain": "ROCKET-BODY-02 may pass 1.9 km from ISS (ZARYA) in 58 hours (estimated risk 1 in 125,000)."
+    "explain": "ROCKET-BODY-02 may pass 1.9 km from ISS (ZARYA) in 58 hours (estimated risk 1 in 125,000).",
+    "sigma_km": 1.35,
+    "sigma_note": "TLE age 1.4 d, space weather QUIET, altitude 418 km, BSTAR 9.5e-5"
   },
   {
     "id": "conj-25544-55102",
@@ -30,6 +34,8 @@
     "rel_speed_kms": 7.6,
     "pc": 0.000000021,
     "level": "LOW",
-    "explain": "SAT-C may pass 6.3 km from ISS (ZARYA) in 66 hours (estimated risk 1 in 47,619,048)."
+    "explain": "SAT-C may pass 6.3 km from ISS (ZARYA) in 66 hours (estimated risk 1 in 47,619,048).",
+    "sigma_km": 1.42,
+    "sigma_note": "TLE age 1.4 d, space weather QUIET, altitude 420 km, BSTAR 8.0e-5"
   }
 ]

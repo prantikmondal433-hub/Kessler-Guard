@@ -1,0 +1,41 @@
+[
+  {
+    "id": "conj-25544-49114",
+    "sat_a": { "norad": 25544, "name": "ISS (ZARYA)" },
+    "sat_b": { "norad": 49114, "name": "DEBRIS-7714" },
+    "tca_iso": "2026-11-30T10:00:00Z",
+    "miss_km": 0.42,
+    "rel_speed_kms": 11.4,
+    "pc": 0.00051,
+    "level": "HIGH",
+    "explain": "DEBRIS-7714 may pass 0.42 km from ISS (ZARYA) in 41 hours (estimated risk 1 in 1,961). Elevated solar activity increases drag uncertainty.",
+    "sigma_km": 3.42,
+    "sigma_note": "TLE age 1.4 d, space weather STORM, altitude 416 km, BSTAR 1.2e-4"
+  },
+  {
+    "id": "conj-25544-39228",
+    "sat_a": { "norad": 25544, "name": "ISS (ZARYA)" },
+    "sat_b": { "norad": 39228, "name": "ROCKET-BODY-02" },
+    "tca_iso": "2026-12-01T03:00:00Z",
+    "miss_km": 1.9,
+    "rel_speed_kms": 9.8,
+    "pc": 0.00014,
+    "level": "HIGH",
+    "explain": "ROCKET-BODY-02 may pass 1.9 km from ISS (ZARYA) in 58 hours (estimated risk 1 in 7,143). Elevated solar activity increases drag uncertainty.",
+    "sigma_km": 3.95,
+    "sigma_note": "TLE age 1.4 d, space weather STORM, altitude 418 km, BSTAR 9.5e-5"
+  },
+  {
+    "id": "conj-25544-55102",
+    "sat_a": { "norad": 25544, "name": "ISS (ZARYA)" },
+    "sat_b": { "norad": 55102, "name": "SAT-C" },
+    "tca_iso": "2026-12-01T11:00:00Z",
+    "miss_km": 6.3,
+    "rel_speed_kms": 7.6,
+    "pc": 0.00000019,
+    "level": "LOW",
+    "explain": "SAT-C may pass 6.3 km from ISS (ZARYA) in 66 hours (estimated risk 1 in 5,263,158). Elevated solar activity increases drag uncertainty.",
+    "sigma_km": 4.18,
+    "sigma_note": "TLE age 1.4 d, space weather STORM, altitude 420 km, BSTAR 8.0e-5"
+  }
+]
