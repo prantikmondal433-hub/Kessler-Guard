@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kessler Guard — Mission Control</title>
+  <link rel="stylesheet" href="./design-tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-void);
+      color: var(--text-body);
+      font-family: var(--font-sans);
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 64px 1fr 48px;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      overflow: hidden;
+    }
+    .topbar, .panel, .summary-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-panel);
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--text-title);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 12px var(--accent-cyan);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    select, .toggle-pill {
+      background: var(--bg-panel-elevated);
+      color: var(--text-title);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    select:focus {
+      outline: 1px solid var(--accent-cyan);
+    }
+    .demo-tag {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--risk-watch);
+      border: 1px solid var(--risk-watch);
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .btn-demo-toggle {
+      background: var(--bg-panel-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-demo-toggle.active {
+      color: var(--risk-watch);
+      border-color: var(--risk-watch);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr 340px;
+      gap: var(--space-md);
+      min-height: 0;
+      height: 100%;
+    }
+    .panel {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      overflow-y: auto;
+    }
+    .panel-title {
+      color: var(--text-title);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+    }
+    .card.selected {
+      outline: 2px solid var(--accent-cyan);
+    }
+    .card.high {
+      border-color: var(--risk-high);
+      background: linear-gradient(180deg, var(--risk-high-bg), var(--bg-panel-elevated));
+      box-shadow: var(--risk-high-glow);
+    }
+    .card.watch { border-left: 4px solid var(--risk-watch); }
+    .card.low { border-left: 4px solid var(--risk-low); }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-title);
+      font-weight: 600;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.06em;
+    }
+    .badge.high { background: var(--risk-high); color: #fff; }
+    .badge.watch { background: var(--risk-watch-bg); color: var(--risk-watch); border: 1px solid var(--risk-watch); }
+    .badge.low { background: var(--risk-low-bg); color: var(--risk-low); border: 1px solid var(--risk-low); }
+    .badge.ok { background: var(--risk-low-bg); color: var(--risk-low); border: 1px solid var(--risk-low); padding: 6px 12px; font-size: 0.8rem; text-align: center; }
+    .metrics-row {
+      display: flex;
+      gap: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-title);
+    }
+    .explain { font-size: 0.85rem; line-height: 1.4; color: var(--text-body); }
+    .globe-stage {
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #cesiumContainer {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .globe-caption {
+      position: absolute;
+      bottom: var(--space-md);
+      left: var(--space-md);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(5, 7, 15, 0.75);
+      padding: 4px 10px;
+      border-radius: var(--radius-card);
+      pointer-events: none;
+    }
+    .big-stat {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-title);
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+    .stat-box {
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: var(--space-sm);
+    }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-indigo), #3B82F6);
+      color: var(--text-title);
+      border: none;
+      border-radius: var(--radius-card);
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .disclaimer {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: auto;
+    }
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+      font-size: 0.9rem;
+    }
+    .summary-bar strong { color: var(--text-title); }
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-panel-elevated) 25%, #1d235c 50%, var(--bg-panel-elevated) 75%);
+      background-size: 200% 100%;
+      animation: skeleton-pulse 1.5s infinite;
+      border-radius: var(--radius-card);
+      height: 80px;
+    }
+    @keyframes skeleton-pulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>KESSLER GUARD</span>
+      <span id="demoTag" class="demo-tag" style="display: none;">DEMO MODE</span>
+    </div>
+    <div class="controls">
+      <select id="satSelect" aria-label="Satellite">
+        <option value="25544">Loading satellites...</option>
+      </select>
+      <button id="demoBtn" class="btn-demo-toggle" type="button">Demo Mode</button>
+      <span class="toggle-pill">72h Window</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Conjunctions List -->
+    <section class="panel" id="conjunctionsPanel">
+      <div class="panel-title">
+        <span id="conjunctionsTitle">Conjunctions (0)</span>
+        <span style="color: var(--text-muted); font-weight: 400;">Sorted by Pc</span>
+      </div>
+      <div id="conjunctionsList" style="display: flex; flex-direction: column; gap: var(--space-md);">
+        <!-- Cards rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- Center: 3D Globe -->
+    <section class="panel globe-stage">
+      <div id="cesiumContainer"></div>
+      <div class="globe-caption" id="globeCaption">3D CesiumJS Orbit Viewport</div>
+    </section>
+
+    <!-- Right: Avoidance Burn Plan -->
+    <section class="panel" id="burnPanel">
+      <div class="panel-title">
+        <span>Avoidance Burn Plan</span>
+      </div>
+      <button class="btn-primary" id="planBurnBtn" type="button">Plan avoidance burn</button>
+      <div class="stat-grid" id="burnStats">
+        <div class="stat-box">
+          <div class="stat-label">Delta-v (along-track)</div>
+          <div class="big-stat" id="statDv">--</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Propellant</div>
+          <div class="big-stat" id="statFuel">--</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Pc Before</div>
+          <div class="big-stat" id="statPcBefore" style="color: var(--risk-high); font-size: 1.25rem;">--</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Pc After</div>
+          <div class="big-stat" id="statPcAfter" style="color: var(--risk-low); font-size: 1.25rem;">--</div>
+        </div>
+      </div>
+      <div id="rescreenBadge" class="badge ok" style="display: none;">Re-screen: no new conjunction</div>
+      <div id="rescreenList" style="display: none;"></div>
+      <p class="disclaimer">Estimated. Decision support only.</p>
+    </section>
+  </main>
+
+  <footer class="summary-bar" id="summaryBar">
+    <span id="summaryText"><strong>Mission Status:</strong> Initializing 3D orbital tracking...</span>
+    <span style="color: var(--text-muted);">Estimated. Decision support only.</span>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
