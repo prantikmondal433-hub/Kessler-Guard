@@ -2,8 +2,9 @@
 // Kessler Guard Mission Control Main Entrypoint
 
 import { initGlobe, drawOrbit, showEncounter, clearEncounter } from './globe.js';
-import { getSatellites, getOrbit, getConjunctions, getDemo, planBurn } from './api.js';
+import { getSatellites, getOrbit, getConjunctions, getDemo } from './api.js';
 import { renderConjunctions, formatPcOdds, formatTca } from './conjunctions.js';
+import { initBurnPanel, resetBurnPanel, updateBurnPanelForConjunction } from './burnPanel.js';
 
 let currentNorad = 25544; // Default: ISS (ZARYA)
 let currentSatName = 'ISS (ZARYA)';
@@ -11,6 +12,7 @@ let satellitesList = [];
 let currentConjunctions = [];
 let selectedConjunction = null;
 let currentOrbitBaseIso = null;
+let isDemoMode = false;
 
 // DOM Elements
 const satSelect = document.getElementById('satSelect');
@@ -21,28 +23,27 @@ const conjunctionsList = document.getElementById('conjunctionsList');
 const demoBtn = document.getElementById('demoBtn');
 const demoTag = document.getElementById('demoTag');
 
-// Burn panel elements
-const planBurnBtn = document.getElementById('planBurnBtn');
-const statDv = document.getElementById('statDv');
-const statFuel = document.getElementById('statFuel');
-const statPcBefore = document.getElementById('statPcBefore');
-const statPcAfter = document.getElementById('statPcAfter');
-const rescreenBadge = document.getElementById('rescreenBadge');
-const rescreenList = document.getElementById('rescreenList');
-
 /**
  * Initialize application
  */
 async function init() {
   try {
-    // 1. Initialize 3D Cesium Globe
+    // 1. Initialize burn panel handlers
+    initBurnPanel();
+
+    // 2. Initialize 3D Cesium Globe
     initGlobe('cesiumContainer');
 
-    // 2. Load Satellite list
+    // 3. Setup Demo mode toggle
+    if (demoBtn) {
+      demoBtn.addEventListener('click', toggleDemoMode);
+    }
+
+    // 4. Load Satellite list
     satellitesList = await getSatellites();
     populateSatelliteSelect(satellitesList);
 
-    // 3. Load initial orbit track & conjunctions for default satellite
+    // 5. Load initial orbit track & conjunctions for default satellite
     await switchSatellite(currentNorad, currentSatName);
   } catch (err) {
     console.error('Initialization error:', err);
@@ -148,7 +149,48 @@ function onSelectConjunction(conj) {
   summaryText.innerHTML = `<strong>Alert:</strong> ${conj.sat_b.name} passes ${conj.miss_km} km from ${conj.sat_a.name} ${timeStr} — Estimated risk ${oddsStr}.`;
 
   // Update burn panel readiness
-  updateBurnPanelForConjunction(conj);
+  updateBurnPanelForConjunction(conj, currentOrbitBaseIso);
+}
+
+/**
+ * Toggle demo scenario mode
+ */
+async function toggleDemoMode() {
+  isDemoMode = !isDemoMode;
+  if (demoTag) demoTag.style.display = isDemoMode ? 'inline-block' : 'none';
+  if (demoBtn) {
+    if (isDemoMode) {
+      demoBtn.classList.add('active');
+      demoBtn.textContent = 'Exit Demo';
+    } else {
+      demoBtn.classList.remove('active');
+      demoBtn.textContent = 'Demo Mode';
+    }
+  }
+
+  if (isDemoMode) {
+    summaryText.innerHTML = `<strong>Demo Scenario:</strong> High-risk collision scenario loaded.`;
+    showConjunctionsSkeleton();
+    try {
+      const demoConjunctions = await getDemo();
+      currentConjunctions = demoConjunctions || [];
+      conjunctionsTitle.textContent = `Conjunctions (${currentConjunctions.length})`;
+      renderConjunctions(
+        currentConjunctions,
+        conjunctionsList,
+        onSelectConjunction,
+        null,
+        currentOrbitBaseIso
+      );
+      if (currentConjunctions.length > 0) {
+        onSelectConjunction(currentConjunctions[0]);
+      }
+    } catch (err) {
+      console.error('Failed to load demo scenario:', err);
+    }
+  } else {
+    await switchSatellite(currentNorad, currentSatName);
+  }
 }
 
 /**
@@ -160,32 +202,6 @@ function showConjunctionsSkeleton() {
     <div class="skeleton"></div>
     <div class="skeleton"></div>
   `;
-}
-
-/**
- * Reset avoidance burn panel
- */
-function resetBurnPanel() {
-  statDv.textContent = '--';
-  statFuel.textContent = '--';
-  statPcBefore.textContent = '--';
-  statPcAfter.textContent = '--';
-  rescreenBadge.style.display = 'none';
-  if (rescreenList) rescreenList.style.display = 'none';
-  planBurnBtn.disabled = true;
-}
-
-/**
- * Update burn panel when conjunction is selected
- */
-function updateBurnPanelForConjunction(conj) {
-  statPcBefore.textContent = conj.pc < 1e-3 ? conj.pc.toExponential(1) : conj.pc.toFixed(4);
-  statPcAfter.textContent = '--';
-  statDv.textContent = '--';
-  statFuel.textContent = '--';
-  rescreenBadge.style.display = 'none';
-  planBurnBtn.disabled = false;
-  planBurnBtn.setAttribute('data-id', conj.id);
 }
 
 // Start application on load

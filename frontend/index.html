@@ -248,6 +248,180 @@
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
+
+    /* Burn Panel & Animated Pc Bars */
+    .burn-loading-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(79, 70, 229, 0.14);
+      border: 1px solid rgba(79, 70, 229, 0.4);
+      border-radius: var(--radius-card);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+    }
+    .burn-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .burn-error-box {
+      background: var(--risk-high-bg);
+      border: 1px solid var(--risk-high);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+    .burn-error-title {
+      color: var(--risk-high);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+    .burn-error-desc {
+      color: var(--text-body);
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+    .burn-retry-btn {
+      align-self: flex-start;
+      margin-top: 4px;
+      background: rgba(239, 68, 68, 0.22);
+      color: #fff;
+      border: 1px solid var(--risk-high);
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .burn-retry-btn:hover {
+      background: var(--risk-high);
+    }
+    .pc-bars-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+    }
+    .pc-bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pc-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+    }
+    .pc-bar-title {
+      color: var(--text-muted);
+    }
+    .pc-bar-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text-title);
+    }
+    .pc-bar-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(5, 7, 15, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      position: relative;
+    }
+    .pc-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pc-bar-fill.before {
+      background: linear-gradient(90deg, #F59E0B, var(--risk-high));
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+    }
+    .pc-bar-fill.after {
+      background: linear-gradient(90deg, #10B981, var(--risk-low));
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.45);
+    }
+    .risk-reduction-pill {
+      font-size: 0.75rem;
+      color: var(--risk-low);
+      background: var(--risk-low-bg);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .rescreen-badge {
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .rescreen-amber-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--risk-watch-bg);
+      border: 1px solid var(--risk-watch);
+      border-radius: var(--radius-card);
+      padding: 10px 12px;
+    }
+    .rescreen-amber-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--risk-watch);
+    }
+    .rescreen-amber-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .rescreen-amber-item {
+      background: var(--bg-panel-elevated);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rescreen-amber-item-title {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--text-title);
+      font-size: 0.8rem;
+    }
   </style>
 </head>
 <body>
@@ -288,28 +462,78 @@
     <section class="panel" id="burnPanel">
       <div class="panel-title">
         <span>Avoidance Burn Plan</span>
+        <span id="burnStatusBadge" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500;">Awaiting selection</span>
       </div>
-      <button class="btn-primary" id="planBurnBtn" type="button">Plan avoidance burn</button>
+
+      <button class="btn-primary" id="planBurnBtn" type="button" disabled>
+        Plan avoidance burn
+      </button>
+
+      <!-- Loading State Indicator -->
+      <div id="burnLoadingState" class="burn-loading-box" style="display: none;">
+        <span class="burn-spinner"></span>
+        <span>Computing delta-v maneuver &amp; re-screening...</span>
+      </div>
+
+      <!-- Error State Notification -->
+      <div id="burnErrorState" class="burn-error-box" style="display: none;">
+        <div class="burn-error-title">
+          <span>⚠️ Maneuver Computation Failed</span>
+        </div>
+        <div class="burn-error-desc" id="burnErrorMessage">
+          Failed to calculate burn maneuver.
+        </div>
+        <button class="burn-retry-btn" id="burnRetryBtn" type="button">Retry Maneuver</button>
+      </div>
+
+      <!-- Delta-v & Propellant Metrics -->
       <div class="stat-grid" id="burnStats">
         <div class="stat-box">
           <div class="stat-label">Delta-v (along-track)</div>
           <div class="big-stat" id="statDv">--</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Propellant</div>
+          <div class="stat-label">Propellant (fuel)</div>
           <div class="big-stat" id="statFuel">--</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Pc Before</div>
-          <div class="big-stat" id="statPcBefore" style="color: var(--risk-high); font-size: 1.25rem;">--</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Pc After</div>
-          <div class="big-stat" id="statPcAfter" style="color: var(--risk-low); font-size: 1.25rem;">--</div>
-        </div>
       </div>
-      <div id="rescreenBadge" class="badge ok" style="display: none;">Re-screen: no new conjunction</div>
-      <div id="rescreenList" style="display: none;"></div>
+
+      <!-- Pc Before and After Animated Bars -->
+      <div class="pc-bars-container" id="pcBarsContainer">
+        <div class="pc-bar-group">
+          <div class="pc-bar-header">
+            <span class="pc-bar-title">Pc Before Burn</span>
+            <span class="pc-bar-val" id="pcBeforeVal">--</span>
+          </div>
+          <div class="pc-bar-track">
+            <div class="pc-bar-fill before" id="pcBarBeforeFill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="pc-bar-group">
+          <div class="pc-bar-header">
+            <span class="pc-bar-title">Pc After Burn</span>
+            <span class="pc-bar-val" id="pcAfterVal">--</span>
+          </div>
+          <div class="pc-bar-track">
+            <div class="pc-bar-fill after" id="pcBarAfterFill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="riskReductionPill" class="risk-reduction-pill" style="display: none;"></div>
+      </div>
+
+      <!-- Re-screen status: Green Badge OR Amber List -->
+      <div id="rescreenBadge" class="badge ok rescreen-badge" style="display: none;">Re-screen: no new conjunction</div>
+
+      <div id="rescreenAmberSection" class="rescreen-amber-container" style="display: none;">
+        <div class="rescreen-amber-header">
+          <span>⚠️ Re-screen: New Conjunctions Detected</span>
+          <span class="badge watch" id="rescreenCountBadge">0 NEW</span>
+        </div>
+        <div id="rescreenList" class="rescreen-amber-list"></div>
+      </div>
+
       <p class="disclaimer">Estimated. Decision support only.</p>
     </section>
   </main>
