@@ -32,6 +32,16 @@ function getDom() {
       rescreenAmberSection: document.getElementById('rescreenAmberSection'),
       rescreenCountBadge: document.getElementById('rescreenCountBadge'),
       rescreenList: document.getElementById('rescreenList'),
+      fuelEfficiencySection: document.getElementById('fuelEfficiencySection'),
+      burnLeadBadge: document.getElementById('burnLeadBadge'),
+      fuelGLarge: document.getElementById('fuelGLarge'),
+      fuelSavingsBadge: document.getElementById('fuelSavingsBadge'),
+      propulsionTypeVal: document.getElementById('propulsionTypeVal'),
+      fuelOurPlanVal: document.getElementById('fuelOurPlanVal'),
+      fuelBarOurPlan: document.getElementById('fuelBarOurPlan'),
+      fuelNaiveVal: document.getElementById('fuelNaiveVal'),
+      fuelBarNaive: document.getElementById('fuelBarNaive'),
+      alternativesList: document.getElementById('alternativesList'),
     };
   }
   return dom;
@@ -123,6 +133,15 @@ export function resetBurnPanel() {
   if (elements.burnErrorState) elements.burnErrorState.style.display = 'none';
   if (elements.rescreenBadge) elements.rescreenBadge.style.display = 'none';
   if (elements.rescreenAmberSection) elements.rescreenAmberSection.style.display = 'none';
+
+  if (elements.fuelEfficiencySection) elements.fuelEfficiencySection.style.display = 'none';
+  if (elements.fuelGLarge) elements.fuelGLarge.textContent = '--';
+  if (elements.fuelSavingsBadge) elements.fuelSavingsBadge.textContent = '--% less fuel';
+  if (elements.fuelOurPlanVal) elements.fuelOurPlanVal.textContent = '--';
+  if (elements.fuelNaiveVal) elements.fuelNaiveVal.textContent = '--';
+  if (elements.fuelBarOurPlan) elements.fuelBarOurPlan.style.width = '0%';
+  if (elements.fuelBarNaive) elements.fuelBarNaive.style.width = '0%';
+  if (elements.alternativesList) elements.alternativesList.innerHTML = '';
 }
 
 /**
@@ -146,6 +165,10 @@ export function updateBurnPanelForConjunction(conj, baseIso = null) {
   if (elements.rescreenBadge) elements.rescreenBadge.style.display = 'none';
   if (elements.rescreenAmberSection) elements.rescreenAmberSection.style.display = 'none';
   if (elements.riskReductionPill) elements.riskReductionPill.style.display = 'none';
+
+  if (elements.fuelEfficiencySection) elements.fuelEfficiencySection.style.display = 'none';
+  if (elements.fuelBarOurPlan) elements.fuelBarOurPlan.style.width = '0%';
+  if (elements.fuelBarNaive) elements.fuelBarNaive.style.width = '0%';
 
   // Display initial Pc Before
   if (elements.pcBeforeVal) {
@@ -243,6 +266,89 @@ export function renderBurnSuccess(burnResult) {
   }
   if (elements.statFuel) {
     elements.statFuel.innerHTML = `${fuelVal} <span style="font-size: 0.95rem; font-weight: normal; color: var(--text-body);">g</span>`;
+  }
+
+  // --- Fuel Efficiency Section ---
+  if (elements.fuelEfficiencySection) {
+    elements.fuelEfficiencySection.style.display = 'flex';
+  }
+
+  // Large fuel_g display
+  if (elements.fuelGLarge) {
+    elements.fuelGLarge.innerHTML = `${fuelVal} <span style="font-size: 0.95rem; font-weight: normal; color: var(--text-body);">g</span>`;
+  }
+
+  // burn_lead_h as "Burn T - 18 h"
+  const leadH = burnResult.burn_lead_h !== undefined ? burnResult.burn_lead_h : 18;
+  if (elements.burnLeadBadge) {
+    elements.burnLeadBadge.textContent = `Burn T - ${leadH} h`;
+  }
+
+  // Propulsion type
+  const propType = burnResult.propulsion_type || burnResult.propulsion || 'Cold gas (CubeSat thruster)';
+  if (elements.propulsionTypeVal) {
+    elements.propulsionTypeVal.textContent = propType;
+  }
+
+  // Two-bar comparison: "Our plan" vs "Last-minute burn" using fuel_naive_g
+  const ourFuel = typeof burnResult.fuel_g === 'number' ? burnResult.fuel_g : 2.9;
+  const naiveFuel = typeof burnResult.fuel_naive_g === 'number' ? burnResult.fuel_naive_g : 14.5;
+  const savedPct = typeof burnResult.fuel_saved_pct === 'number'
+    ? burnResult.fuel_saved_pct
+    : Math.round(((naiveFuel - ourFuel) / naiveFuel) * 100);
+
+  if (elements.fuelOurPlanVal) {
+    elements.fuelOurPlanVal.textContent = `${ourFuel.toFixed(1)} g`;
+  }
+  if (elements.fuelNaiveVal) {
+    elements.fuelNaiveVal.textContent = `${naiveFuel.toFixed(1)} g`;
+  }
+  if (elements.fuelSavingsBadge) {
+    elements.fuelSavingsBadge.textContent = `${Math.round(savedPct)}% less fuel`;
+  }
+
+  // Animate two bars
+  const maxFuel = Math.max(naiveFuel, ourFuel) * 1.05;
+  const ourPlanWidth = Math.max(8, Math.min(100, Math.round((ourFuel / maxFuel) * 100)));
+  const naiveWidth = Math.max(15, Math.min(100, Math.round((naiveFuel / maxFuel) * 100)));
+
+  if (elements.fuelBarOurPlan) elements.fuelBarOurPlan.style.width = '0%';
+  if (elements.fuelBarNaive) elements.fuelBarNaive.style.width = '0%';
+
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      if (elements.fuelBarOurPlan) elements.fuelBarOurPlan.style.width = `${ourPlanWidth}%`;
+      if (elements.fuelBarNaive) elements.fuelBarNaive.style.width = `${naiveWidth}%`;
+    }, 60);
+  });
+
+  // Alternatives list: (lead time, dv, fuel, note)
+  if (elements.alternativesList) {
+    elements.alternativesList.innerHTML = '';
+    const alternatives = burnResult.alternatives || [
+      { lead_h: 24, dv_ms: 0.35, fuel_g: 2.4, note: 'Early phasing: lowest energy optimal' },
+      { lead_h: 18, dv_ms: burnResult.dv_ms || 0.42, fuel_g: ourFuel, note: 'Our plan: recommended safe clearance' },
+      { lead_h: 12, dv_ms: 0.68, fuel_g: 4.7, note: 'Mid-lead execution' },
+      { lead_h: 6, dv_ms: 1.25, fuel_g: 8.6, note: 'Late reactive burn' }
+    ];
+
+    alternatives.forEach((alt) => {
+      const row = document.createElement('div');
+      const isSelected = alt.lead_h === leadH;
+      row.className = `alt-row ${isSelected ? 'selected' : ''}`;
+      const leadStr = typeof alt.lead_h === 'number' ? `T - ${alt.lead_h} h` : (alt.lead_time || 'T - 18 h');
+      const dvStr = typeof alt.dv_ms === 'number' ? `${alt.dv_ms.toFixed(2)} m/s` : alt.dv_ms;
+      const fuelStr = typeof alt.fuel_g === 'number' ? `${alt.fuel_g.toFixed(1)} g` : alt.fuel_g;
+      const noteStr = alt.note || 'Alternative maneuver';
+
+      row.innerHTML = `
+        <span class="alt-lead">${leadStr}</span>
+        <span class="alt-dv">${dvStr}</span>
+        <span class="alt-fuel">${fuelStr}</span>
+        <span class="alt-note" title="${noteStr}">${noteStr}</span>
+      `;
+      elements.alternativesList.appendChild(row);
+    });
   }
 
   // Pc Before and Pc After

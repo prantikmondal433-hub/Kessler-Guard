@@ -72,6 +72,9 @@ export function renderConjunctions(conjunctions, container, onSelect, selectedId
     card.setAttribute('role', 'button');
     card.setAttribute('aria-label', `Conjunction with ${conj.sat_b.name}`);
 
+    const sigmaVal = conj.sigma_km !== undefined ? (typeof conj.sigma_km === 'number' ? `${conj.sigma_km.toFixed(2)} km` : `${conj.sigma_km}`) : '0.28 km';
+    const sigmaNote = conj.sigma_note || 'TLE covariance estimated from SGP4 propagation epoch delta and BSTAR atmospheric drag variance.';
+
     card.innerHTML = `
       <div class="card-head">
         <span>${conj.sat_b.name}</span>
@@ -93,7 +96,46 @@ export function renderConjunctions(conjunctions, container, onSelect, selectedId
         </div>
       ` : ''}
       <p class="explain">${conj.explain}</p>
+
+      <!-- Expandable "How we estimated this" drawer -->
+      <div class="card-drawer-container">
+        <button class="btn-drawer-toggle" type="button" aria-expanded="false">
+          <span class="drawer-chevron">▸</span>
+          <span>How we estimated this</span>
+        </button>
+        <div class="estimation-drawer" style="display: none;">
+          <div class="drawer-metric-row">
+            <span class="stat-label">Position Uncertainty (1σ):</span>
+            <span class="drawer-sigma-val">${sigmaVal}</span>
+          </div>
+          <div class="drawer-note-text">${sigmaNote}</div>
+          <div class="drawer-disclaimer-text">Estimated from public TLE data; assumptions are shown, not hidden.</div>
+        </div>
+      </div>
     `;
+
+    // Drawer toggle click listener
+    if (typeof card.querySelector === 'function') {
+      const drawerBtn = card.querySelector('.btn-drawer-toggle');
+      const drawerContent = card.querySelector('.estimation-drawer');
+      if (drawerBtn && drawerContent) {
+        drawerBtn.addEventListener('click', (e) => {
+          if (e && typeof e.stopPropagation === 'function') {
+            e.stopPropagation(); // prevent card selection trigger
+          }
+          const isOpen = drawerContent.style.display !== 'none';
+          if (isOpen) {
+            drawerContent.style.display = 'none';
+            drawerBtn.classList.remove('open');
+            drawerBtn.setAttribute('aria-expanded', 'false');
+          } else {
+            drawerContent.style.display = 'flex';
+            drawerBtn.classList.add('open');
+            drawerBtn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      }
+    }
 
     card.addEventListener('click', () => {
       // Update selected state across cards

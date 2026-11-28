@@ -601,6 +601,229 @@
       font-size: 0.7rem;
       margin-left: auto;
     }
+
+    /* Conjunction Card Expandable "How we estimated this" Drawer */
+    .card-drawer-container {
+      margin-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 6px;
+    }
+    .btn-drawer-toggle {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+      transition: color 0.15s ease;
+      user-select: none;
+    }
+    .btn-drawer-toggle:hover {
+      color: var(--accent-cyan);
+    }
+    .drawer-chevron {
+      font-size: 0.65rem;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+    .btn-drawer-toggle.open .drawer-chevron {
+      transform: rotate(90deg);
+    }
+    .estimation-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(5, 7, 15, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 0.74rem;
+    }
+    .drawer-metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-sigma-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+    .drawer-note-text {
+      color: var(--text-body);
+      font-size: 0.72rem;
+      line-height: 1.35;
+    }
+    .drawer-disclaimer-text {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.68rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+      padding-top: 4px;
+      margin-top: 2px;
+    }
+
+    /* Burn Panel: Fuel Efficiency & Alternatives */
+    .fuel-efficiency-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+    }
+    .fuel-efficiency-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .fuel-efficiency-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .burn-lead-pill {
+      background: rgba(79, 195, 247, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(79, 195, 247, 0.4);
+      border-radius: var(--radius-pill);
+      padding: 2px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .fuel-headline-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .fuel-g-large {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-title);
+      line-height: 1.1;
+    }
+    .fuel-savings-badge {
+      background: var(--risk-low-bg);
+      color: var(--risk-low);
+      border: 1px solid var(--risk-low);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .propulsion-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-body);
+    }
+    .propulsion-val {
+      color: var(--text-title);
+      font-weight: 600;
+    }
+    .fuel-comparison-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(5, 7, 15, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .fuel-bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fuel-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .fuel-bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(10, 14, 38, 0.9);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      position: relative;
+    }
+    .fuel-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fuel-bar-fill.our-plan {
+      background: linear-gradient(90deg, #10B981, var(--risk-low));
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+    }
+    .fuel-bar-fill.naive {
+      background: linear-gradient(90deg, #F59E0B, var(--risk-high));
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+    }
+    .alternatives-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .alternatives-title {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .alternatives-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .alt-row {
+      display: grid;
+      grid-template-columns: 68px 58px 52px 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      background: rgba(20, 25, 66, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+    }
+    .alt-row.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(79, 195, 247, 0.12);
+    }
+    .alt-lead {
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+    .alt-dv {
+      color: var(--text-title);
+    }
+    .alt-fuel {
+      color: var(--risk-low);
+    }
+    .alt-note {
+      font-family: var(--font-sans);
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.7rem;
+    }
   </style>
 </head>
 <body>
@@ -699,6 +922,60 @@
         <div class="stat-box">
           <div class="stat-label">Propellant (fuel)</div>
           <div class="big-stat" id="statFuel">--</div>
+        </div>
+      </div>
+
+      <!-- Fuel Efficiency Section -->
+      <div id="fuelEfficiencySection" class="fuel-efficiency-container" style="display: none;">
+        <div class="fuel-efficiency-header">
+          <span class="fuel-efficiency-title">Fuel Efficiency &amp; Tradeoffs</span>
+          <span id="burnLeadBadge" class="burn-lead-pill">Burn T - 18 h</span>
+        </div>
+
+        <div class="fuel-headline-row">
+          <div>
+            <div class="stat-label">Optimized Fuel Mass</div>
+            <div class="fuel-g-large" id="fuelGLarge">--</div>
+          </div>
+          <div id="fuelSavingsBadge" class="fuel-savings-badge">
+            --% less fuel
+          </div>
+        </div>
+
+        <div class="propulsion-row">
+          <span class="stat-label">Propulsion:</span>
+          <span id="propulsionTypeVal" class="propulsion-val">Cold gas (CubeSat thruster)</span>
+        </div>
+
+        <!-- Two-bar comparison: Our plan vs Last-minute burn -->
+        <div class="fuel-comparison-box">
+          <div class="fuel-bar-group">
+            <div class="fuel-bar-labels">
+              <span>Our plan</span>
+              <span id="fuelOurPlanVal" style="color: var(--risk-low); font-weight: 700;">--</span>
+            </div>
+            <div class="fuel-bar-track">
+              <div id="fuelBarOurPlan" class="fuel-bar-fill our-plan" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="fuel-bar-group">
+            <div class="fuel-bar-labels">
+              <span>Last-minute burn</span>
+              <span id="fuelNaiveVal" style="color: var(--risk-watch); font-weight: 700;">--</span>
+            </div>
+            <div class="fuel-bar-track">
+              <div id="fuelBarNaive" class="fuel-bar-fill naive" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alternatives list (lead time, dv, fuel, note) -->
+        <div class="alternatives-box">
+          <div class="alternatives-title">Timing Alternatives (Lead time · Delta-v · Fuel · Strategy)</div>
+          <div id="alternativesList" class="alternatives-list">
+            <!-- Small rows rendered dynamically -->
+          </div>
         </div>
       </div>
 

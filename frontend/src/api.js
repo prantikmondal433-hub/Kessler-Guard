@@ -7,6 +7,52 @@ import mockConjunctions from '../../backend/mock/conjunctions.json' with { type:
 import mockBurn from '../../backend/mock/burn.json' with { type: 'json' };
 import mockDemo from '../../backend/mock/demo.json' with { type: 'json' };
 
+// Augmented default mock burn plan with fuel efficiency & alternatives tradeoffs
+const enhancedMockBurn = {
+  ...mockBurn,
+  fuel_g: mockBurn.fuel_g ?? 2.9,
+  fuel_naive_g: mockBurn.fuel_naive_g ?? 14.5,
+  fuel_saved_pct: mockBurn.fuel_saved_pct ?? 80.0,
+  burn_lead_h: mockBurn.burn_lead_h ?? 18,
+  propulsion_type: mockBurn.propulsion_type ?? 'Cold gas (CubeSat thruster)',
+  alternatives: mockBurn.alternatives ?? [
+    { lead_h: 24, dv_ms: 0.35, fuel_g: 2.4, note: 'Early phasing: lowest energy optimal' },
+    { lead_h: 18, dv_ms: 0.42, fuel_g: 2.9, note: 'Our plan: safe clearance & low delta-v' },
+    { lead_h: 12, dv_ms: 0.68, fuel_g: 4.7, note: 'Mid-lead execution' },
+    { lead_h: 6, dv_ms: 1.25, fuel_g: 8.6, note: 'Late reactive burn' }
+  ]
+};
+
+// Augmented default mock conjunctions with estimation uncertainty metadata
+const enhancedMockConjunctions = mockConjunctions.map((conj) => {
+  if (conj.id === 'conj-25544-49114') {
+    return {
+      ...conj,
+      sigma_km: 0.28,
+      sigma_note: 'TLE epoch age 11h; B* drag variance ±15% applied to along-track covariance.'
+    };
+  }
+  if (conj.id === 'conj-25544-39228') {
+    return {
+      ...conj,
+      sigma_km: 0.45,
+      sigma_note: 'TLE epoch age 22h; cross-track and radial covariance estimated via semi-major axis.'
+    };
+  }
+  if (conj.id === 'conj-25544-55102') {
+    return {
+      ...conj,
+      sigma_km: 0.72,
+      sigma_note: 'Older TLE epoch (36h); atmospheric solar flux variation increases along-track dispersion.'
+    };
+  }
+  return {
+    ...conj,
+    sigma_km: conj.sigma_km ?? Number((conj.miss_km * 0.45).toFixed(2)),
+    sigma_note: conj.sigma_note ?? 'Covariance derived from TLE SGP4 propagation; 1σ along-track position uncertainty.'
+  };
+});
+
 export const BASE_URL = 'http://localhost:8000';
 export let USE_MOCK = true;
 
@@ -74,7 +120,7 @@ export async function getConjunctions(noradId, hours = 72, weather = null) {
   // Mock data fallback:
   // If weather is 'storm', escalate risk of close approaches due to atmospheric heating & drag
   if (weather === 'storm') {
-    return mockConjunctions.map((conj) => {
+    return enhancedMockConjunctions.map((conj) => {
       // E.g., ROCKET-BODY-02 escalates from WATCH to HIGH
       if (conj.level === 'WATCH') {
         return {
@@ -106,7 +152,7 @@ export async function getConjunctions(noradId, hours = 72, weather = null) {
     });
   }
 
-  return mockConjunctions;
+  return enhancedMockConjunctions;
 }
 
 /**
@@ -214,7 +260,7 @@ export async function planBurn(conjunctionId) {
   // Realistic latency simulation for loading state
   await new Promise(r => setTimeout(r, 450));
   return {
-    ...mockBurn,
+    ...enhancedMockBurn,
     conjunction_id: conjunctionId
   };
 }

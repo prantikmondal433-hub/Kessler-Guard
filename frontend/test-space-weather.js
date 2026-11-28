@@ -88,6 +88,8 @@ class MockElement {
   removeAttribute(k) { delete this.attributes[k]; }
   addEventListener(evt, fn) { this.listeners[evt] = fn; }
   appendChild(child) { this.children.push(child); }
+  querySelector() { return null; }
+  querySelectorAll() { return []; }
   click() { if (this.listeners['click']) this.listeners['click'](); }
 }
 
