@@ -422,6 +422,185 @@
       color: var(--text-title);
       font-size: 0.8rem;
     }
+
+    /* Space Weather Telemetry Chip & Controls */
+    .weather-container {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .weather-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: help;
+      position: relative;
+      transition: all 0.25s ease;
+      user-select: none;
+    }
+    .weather-chip .weather-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .weather-chip .weather-status {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .weather-chip .weather-metrics {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      opacity: 0.9;
+      padding-left: 6px;
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .weather-chip.quiet {
+      background: var(--risk-low-bg);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--risk-low);
+    }
+    .weather-chip.quiet .weather-dot {
+      background: var(--risk-low);
+      box-shadow: 0 0 8px var(--risk-low);
+    }
+    .weather-chip.active {
+      background: var(--risk-watch-bg);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: var(--risk-watch);
+    }
+    .weather-chip.active .weather-dot {
+      background: var(--risk-watch);
+      box-shadow: 0 0 8px var(--risk-watch);
+    }
+    .weather-chip.storm {
+      background: var(--risk-high-bg);
+      border: 1px solid var(--risk-high);
+      color: #ff6b6b;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+      animation: stormPulse 2s ease-in-out infinite alternate;
+    }
+    .weather-chip.storm .weather-dot {
+      background: var(--risk-high);
+      box-shadow: 0 0 12px var(--risk-high);
+    }
+    @keyframes stormPulse {
+      0% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+      100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.65); }
+    }
+    .weather-sim-tag {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fff;
+      border: 1px solid var(--risk-high);
+      border-radius: var(--radius-pill);
+      padding: 1px 7px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      animation: simBadgePulse 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes simBadgePulse {
+      0% { opacity: 0.8; }
+      100% { opacity: 1; }
+    }
+    .btn-storm-toggle {
+      background: var(--bg-panel-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 7px 13px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn-storm-toggle:hover {
+      color: var(--text-title);
+      border-color: var(--accent-cyan);
+    }
+    .btn-storm-toggle.active {
+      background: rgba(239, 68, 68, 0.16);
+      color: #ff6b6b;
+      border-color: var(--risk-high);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+    }
+    .weather-chip .weather-tooltip-text {
+      visibility: hidden;
+      opacity: 0;
+      width: 280px;
+      background: #090D24;
+      color: var(--text-title);
+      text-align: left;
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      font-weight: normal;
+      line-height: 1.4;
+      position: absolute;
+      z-index: 100;
+      top: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .weather-chip:hover .weather-tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+    .card.escalated {
+      border-color: var(--risk-high) !important;
+      border-left: 4px solid var(--risk-high) !important;
+      animation: stormEscalatePulse 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes stormEscalatePulse {
+      0% {
+        box-shadow: 0 0 4px rgba(239, 68, 68, 0.3);
+        border-color: var(--risk-high);
+      }
+      50% {
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.65), 0 0 6px #F59E0B;
+        border-color: #ff7675;
+      }
+      100% {
+        box-shadow: 0 0 4px rgba(239, 68, 68, 0.3);
+        border-color: var(--risk-high);
+      }
+    }
+    .escalated-note-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      color: #ff8585;
+      font-weight: 600;
+    }
+    .escalated-icon {
+      font-size: 0.8rem;
+    }
+    .escalated-text {
+      font-weight: 700;
+    }
+    .escalated-transition {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      margin-left: auto;
+    }
   </style>
 </head>
 <body>
@@ -431,6 +610,31 @@
       <span>KESSLER GUARD</span>
       <span id="demoTag" class="demo-tag" style="display: none;">DEMO MODE</span>
     </div>
+
+    <!-- Space Weather Telemetry Chip & Solar Storm Toggle -->
+    <div class="weather-container">
+      <div
+        id="spaceWeatherChip"
+        class="weather-chip quiet"
+        title="Solar activity heats the upper atmosphere, which increases drag and makes orbit predictions less certain."
+        tabindex="0"
+        role="status"
+        aria-label="Space weather status"
+      >
+        <span class="weather-dot"></span>
+        <span id="weatherStatusText" class="weather-status">Space weather: QUIET</span>
+        <span id="weatherMetricsText" class="weather-metrics">Kp 1.7 · F10.7 132</span>
+        <span id="weatherSimulatedTag" class="weather-sim-tag" style="display: none;">SIMULATED</span>
+        <div class="weather-tooltip-text" id="weatherTooltipText">
+          Solar activity heats the upper atmosphere, which increases drag and makes orbit predictions less certain.
+        </div>
+      </div>
+      <button id="simulateStormBtn" class="btn-storm-toggle" type="button" title="Toggle solar storm simulation">
+        <span class="storm-btn-icon">⚡</span>
+        <span class="storm-btn-text">Simulate solar storm</span>
+      </button>
+    </div>
+
     <div class="controls">
       <select id="satSelect" aria-label="Satellite">
         <option value="25544">Loading satellites...</option>

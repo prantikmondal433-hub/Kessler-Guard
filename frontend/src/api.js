@@ -50,19 +50,106 @@ export async function getOrbit(noradId, minutes = 100) {
 
 /**
  * Fetch conjunctions for satellite within hours window
+ * Supports atmospheric drag / solar storm weather filtering
  */
-export async function getConjunctions(noradId, hours = 72) {
-  if (USE_MOCK) {
-    return mockConjunctions;
-  }
-  try {
-    const res = await fetch(`${BASE_URL}/conjunctions?norad_id=${noradId}&hours=${hours}`);
+export async function getConjunctions(noradId, hours = 72, weather = null) {
+  const weatherParam = weather ? `&weather=${encodeURIComponent(weather)}` : '';
+  if (!USE_MOCK) {
+    const res = await fetch(`${BASE_URL}/conjunctions?norad_id=${noradId}&hours=${hours}${weatherParam}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
-  } catch (err) {
-    console.warn('API error, falling back to mock conjunctions:', err);
-    return mockConjunctions;
   }
+
+  // Check if live backend responds
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 800);
+    const res = await fetch(`${BASE_URL}/conjunctions?norad_id=${noradId}&hours=${hours}${weatherParam}`, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (_) {}
+
+  // Mock data fallback:
+  // If weather is 'storm', escalate risk of close approaches due to atmospheric heating & drag
+  if (weather === 'storm') {
+    return mockConjunctions.map((conj) => {
+      // E.g., ROCKET-BODY-02 escalates from WATCH to HIGH
+      if (conj.level === 'WATCH') {
+        return {
+          ...conj,
+          previous_level: 'WATCH',
+          level: 'HIGH',
+          pc: 0.00021, // escalated Pc from 8e-6 to 2.1e-4 (~1 in 4,760)
+          escalated: true,
+          escalation_note: 'Escalated by solar storm',
+          explain: `Atmospheric heating expanded orbit uncertainty envelope: ${conj.sat_b.name} escalated to HIGH risk.`
+        };
+      }
+      if (conj.level === 'LOW') {
+        return {
+          ...conj,
+          previous_level: 'LOW',
+          level: 'WATCH',
+          pc: 0.0000062,
+          escalated: true,
+          escalation_note: 'Escalated by solar storm',
+          explain: `Solar storm drag perturbation: ${conj.sat_b.name} encounter upgraded to WATCH.`
+        };
+      }
+      return {
+        ...conj,
+        pc: Math.min(0.002, conj.pc * 1.8),
+        escalated: false
+      };
+    });
+  }
+
+  return mockConjunctions;
+}
+
+/**
+ * Fetch space weather telemetry
+ * @param {string|null} [simulate] - e.g. "storm"
+ */
+export async function getSpaceWeather(simulate = null) {
+  const queryParam = simulate ? `?simulate=${encodeURIComponent(simulate)}` : '';
+  if (!USE_MOCK) {
+    const res = await fetch(`${BASE_URL}/spaceweather${queryParam}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }
+
+  // Attempt live backend first
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 800);
+    const res = await fetch(`${BASE_URL}/spaceweather${queryParam}`, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch (_) {}
+
+  // Fallback mock fixture
+  if (simulate === 'storm') {
+    return {
+      status: 'STORM',
+      kp: 7.8,
+      f107: 248.5,
+      simulated: true,
+      description: 'Solar activity heats the upper atmosphere, which increases drag and makes orbit predictions less certain.'
+    };
+  }
+
+  return {
+    status: 'QUIET',
+    kp: 1.7,
+    f107: 132.0,
+    simulated: false,
+    description: 'Solar activity heats the upper atmosphere, which increases drag and makes orbit predictions less certain.'
+  };
 }
 
 /**

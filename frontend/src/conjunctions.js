@@ -63,9 +63,10 @@ export function renderConjunctions(conjunctions, container, onSelect, selectedId
   sorted.forEach((conj, idx) => {
     const levelLower = (conj.level || 'low').toLowerCase();
     const isSelected = selectedId ? conj.id === selectedId : idx === 0;
+    const isEscalated = Boolean(conj.escalated);
 
     const card = document.createElement('article');
-    card.className = `card ${levelLower} ${isSelected ? 'selected' : ''}`;
+    card.className = `card ${levelLower} ${isSelected ? 'selected' : ''} ${isEscalated ? 'escalated' : ''}`;
     card.setAttribute('data-id', conj.id);
     card.setAttribute('tabindex', '0');
     card.setAttribute('role', 'button');
@@ -74,13 +75,23 @@ export function renderConjunctions(conjunctions, container, onSelect, selectedId
     card.innerHTML = `
       <div class="card-head">
         <span>${conj.sat_b.name}</span>
-        <span class="badge ${levelLower}">${(conj.level || 'LOW').toUpperCase()}</span>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          ${isEscalated ? `<span class="badge high" style="font-size: 0.65rem; background: var(--risk-high); box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);">STORM ESCALATED</span>` : ''}
+          <span class="badge ${levelLower}">${(conj.level || 'LOW').toUpperCase()}</span>
+        </div>
       </div>
       <div class="metrics-row">
         <span>${formatTca(conj.tca_iso, baseIso)}</span>
         <span>${conj.miss_km} km</span>
         <span>Pc ${formatPcOdds(conj.pc)}</span>
       </div>
+      ${isEscalated ? `
+        <div class="escalated-note-box">
+          <span class="escalated-icon">⚡</span>
+          <span class="escalated-text">Escalated by solar storm</span>
+          ${conj.previous_level ? `<span class="escalated-transition">(${conj.previous_level} → ${conj.level})</span>` : ''}
+        </div>
+      ` : ''}
       <p class="explain">${conj.explain}</p>
     `;
 

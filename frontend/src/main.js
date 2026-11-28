@@ -5,6 +5,7 @@ import { initGlobe, drawOrbit, showEncounter, clearEncounter } from './globe.js'
 import { getSatellites, getOrbit, getConjunctions, getDemo } from './api.js';
 import { renderConjunctions, formatPcOdds, formatTca } from './conjunctions.js';
 import { initBurnPanel, resetBurnPanel, updateBurnPanelForConjunction } from './burnPanel.js';
+import { initSpaceWeather, getIsStormSimulated } from './spaceWeather.js';
 
 let currentNorad = 25544; // Default: ISS (ZARYA)
 let currentSatName = 'ISS (ZARYA)';
@@ -31,23 +32,65 @@ async function init() {
     // 1. Initialize burn panel handlers
     initBurnPanel();
 
-    // 2. Initialize 3D Cesium Globe
+    // 2. Initialize Space Weather telemetry & storm simulation
+    await initSpaceWeather(onWeatherChange);
+
+    // 3. Initialize 3D Cesium Globe
     initGlobe('cesiumContainer');
 
-    // 3. Setup Demo mode toggle
+    // 4. Setup Demo mode toggle
     if (demoBtn) {
       demoBtn.addEventListener('click', toggleDemoMode);
     }
 
-    // 4. Load Satellite list
+    // 5. Load Satellite list
     satellitesList = await getSatellites();
     populateSatelliteSelect(satellitesList);
 
-    // 5. Load initial orbit track & conjunctions for default satellite
+    // 6. Load initial orbit track & conjunctions for default satellite
     await switchSatellite(currentNorad, currentSatName);
   } catch (err) {
     console.error('Initialization error:', err);
     summaryText.innerHTML = `<strong style="color: var(--risk-high);">Error:</strong> Failed to load initial mission data.`;
+  }
+}
+
+/**
+ * Handle space weather changes (e.g. solar storm toggle)
+ */
+async function onWeatherChange(weatherCondition) {
+  if (weatherCondition === 'storm') {
+    summaryText.innerHTML = `<strong style="color: var(--risk-high);">Solar Storm Active:</strong> Upper atmosphere heating increases drag and inflates orbit uncertainty. Escalated conjunctions flagged.`;
+  } else {
+    summaryText.innerHTML = `<strong>Space Weather Nominal:</strong> Solar activity returned to baseline. Drag models normalized.`;
+  }
+  await reloadConjunctions();
+}
+
+/**
+ * Reload conjunctions for current satellite taking weather state into account
+ */
+async function reloadConjunctions() {
+  showConjunctionsSkeleton();
+  const weather = getIsStormSimulated() ? 'storm' : null;
+  try {
+    const conjunctions = isDemoMode ? await getDemo() : await getConjunctions(currentNorad, 72, weather);
+    currentConjunctions = conjunctions || [];
+    conjunctionsTitle.textContent = `Conjunctions (${currentConjunctions.length})`;
+    renderConjunctions(
+      currentConjunctions,
+      conjunctionsList,
+      onSelectConjunction,
+      selectedConjunction ? selectedConjunction.id : null,
+      currentOrbitBaseIso
+    );
+    if (currentConjunctions.length > 0) {
+      // Find previously selected or fallback to top risk
+      const toSelect = (selectedConjunction && currentConjunctions.find(c => c.id === selectedConjunction.id)) || currentConjunctions[0];
+      onSelectConjunction(toSelect);
+    }
+  } catch (err) {
+    console.error('Failed to reload conjunctions on weather change:', err);
   }
 }
 
@@ -94,9 +137,10 @@ async function switchSatellite(noradId, name) {
 
   try {
     // Fetch orbit and conjunctions in parallel
+    const weather = getIsStormSimulated() ? 'storm' : null;
     const [orbitPoints, conjunctions] = await Promise.all([
       getOrbit(noradId, 100),
-      getConjunctions(noradId, 72)
+      getConjunctions(noradId, 72, weather)
     ]);
 
     currentOrbitBaseIso = orbitPoints && orbitPoints.length > 0 ? orbitPoints[0].t_iso : null;
