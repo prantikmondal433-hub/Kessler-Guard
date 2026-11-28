@@ -1,0 +1,10 @@
+{
+  "conjunction_id": "conj-25544-49114",
+  "dv_ms": 0.42,
+  "direction": "along-track",
+  "burn_time_iso": "2026-11-29T16:00:00Z",
+  "fuel_g": 2.9,
+  "pc_before": 0.00032,
+  "pc_after": 0.00000041,
+  "new_conjunctions": []
+}

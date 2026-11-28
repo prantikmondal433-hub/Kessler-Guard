@@ -1,0 +1,38 @@
+/* Kessler Guard — Mission Control Design Tokens */
+
+:root {
+  /* Surfaces */
+  --bg-void: #05070F;
+  --bg-panel: #0E1230;
+  --bg-panel-elevated: #141942;
+  --border-panel: #2A3170;
+
+  /* Accents */
+  --accent-cyan: #4FC3F7;
+  --accent-indigo: #4F46E5;
+
+  /* Risk semantics */
+  --risk-high: #EF4444;
+  --risk-high-bg: rgba(239, 68, 68, 0.14);
+  --risk-high-glow: 0 0 24px rgba(239, 68, 68, 0.42);
+  --risk-watch: #F59E0B;
+  --risk-watch-bg: rgba(245, 158, 11, 0.12);
+  --risk-low: #22C55E;
+  --risk-low-bg: rgba(34, 197, 94, 0.12);
+
+  /* Typography */
+  --text-title: #FFFFFF;
+  --text-body: #9AA5CE;
+  --text-muted: #6C78A6;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing & Shape */
+  --space-xs: 6px;
+  --space-sm: 10px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --radius-panel: 14px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "demo-25544-99901",
+    "sat_a": { "norad": 25544, "name": "ISS (ZARYA)" },
+    "sat_b": { "norad": 99901, "name": "DEMO-DEBRIS-ALPHA" },
+    "tca_iso": "2026-11-30T10:00:00Z",
+    "miss_km": 0.35,
+    "rel_speed_kms": 12.1,
+    "pc": 0.00048,
+    "level": "HIGH",
+    "explain": "Demo mode: DEMO-DEBRIS-ALPHA may pass 0.35 km from ISS (ZARYA) in 41 hours (estimated risk 1 in 2,083)."
+  },
+  {
+    "id": "demo-25544-99902",
+    "sat_a": { "norad": 25544, "name": "ISS (ZARYA)" },
+    "sat_b": { "norad": 99902, "name": "DEMO-ROCKET-STAGE" },
+    "tca_iso": "2026-12-01T03:00:00Z",
+    "miss_km": 2.1,
+    "rel_speed_kms": 9.5,
+    "pc": 0.0000062,
+    "level": "WATCH",
+    "explain": "Demo mode: DEMO-ROCKET-STAGE may pass 2.1 km from ISS (ZARYA) in 58 hours (estimated risk 1 in 161,290)."
+  }
+]

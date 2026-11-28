@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kessler Guard — Mission Control Mockup</title>
+  <link rel="stylesheet" href="./design-tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-void);
+      color: var(--text-body);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: 64px 1fr 48px;
+      gap: var(--space-md);
+      padding: var(--space-md);
+    }
+    .topbar, .panel, .summary-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-panel);
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--text-title);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 12px var(--accent-cyan);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    select, .toggle-pill {
+      background: var(--bg-panel-elevated);
+      color: var(--text-title);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 8px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+    .demo-tag {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--risk-watch);
+      border: 1px solid var(--risk-watch);
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr 340px;
+      gap: var(--space-md);
+      min-height: 0;
+    }
+    .panel {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-title {
+      color: var(--text-title);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card.high {
+      border-color: var(--risk-high);
+      background: linear-gradient(180deg, var(--risk-high-bg), var(--bg-panel-elevated));
+      box-shadow: var(--risk-high-glow);
+    }
+    .card.watch { border-left: 4px solid var(--risk-watch); }
+    .card.low { border-left: 4px solid var(--risk-low); }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-title);
+      font-weight: 600;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.06em;
+    }
+    .badge.high { background: var(--risk-high); color: #fff; }
+    .badge.watch { background: var(--risk-watch-bg); color: var(--risk-watch); border: 1px solid var(--risk-watch); }
+    .badge.low { background: var(--risk-low-bg); color: var(--risk-low); border: 1px solid var(--risk-low); }
+    .badge.ok { background: var(--risk-low-bg); color: var(--risk-low); border: 1px solid var(--risk-low); padding: 6px 12px; font-size: 0.8rem; text-align: center; }
+    .metrics-row {
+      display: flex;
+      gap: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-title);
+    }
+    .explain { font-size: 0.85rem; line-height: 1.4; color: var(--text-body); }
+    .globe-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #121B4B 0%, var(--bg-void) 72%);
+    }
+    .globe-sphere {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      border: 1px solid rgba(79, 195, 247, 0.35);
+      background: radial-gradient(circle at 35% 30%, #1c3270 0%, #09102c 65%, #040611 100%);
+      box-shadow: 0 0 60px rgba(79, 195, 247, 0.16);
+      position: relative;
+    }
+    .orbit-ring {
+      position: absolute;
+      inset: -26px;
+      border-radius: 50%;
+      border: 2px dashed rgba(79, 195, 247, 0.65);
+      transform: rotate(-22deg);
+    }
+    .encounter-dot {
+      position: absolute;
+      top: 18px;
+      right: 46px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--risk-high);
+      box-shadow: 0 0 18px var(--risk-high);
+    }
+    .globe-caption {
+      position: absolute;
+      bottom: var(--space-md);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .big-stat {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-title);
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+    .stat-box {
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: var(--space-sm);
+    }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-indigo), #3B82F6);
+      color: var(--text-title);
+      border: none;
+      border-radius: var(--radius-card);
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .disclaimer {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: auto;
+    }
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-lg);
+      font-size: 0.9rem;
+    }
+    .summary-bar strong { color: var(--text-title); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>KESSLER GUARD</span>
+      <span class="demo-tag">DEMO MODE</span>
+    </div>
+    <div class="controls">
+      <select aria-label="Satellite">
+        <option>ISS (ZARYA) — NORAD 25544</option>
+        <option>OPS-SAT — NORAD 44878</option>
+        <option>AALTO-1 — NORAD 42775</option>
+      </select>
+      <span class="toggle-pill">72h Window</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel">
+      <div class="panel-title">
+        <span>Conjunctions (3)</span>
+        <span style="color: var(--text-muted); font-weight: 400;">Sorted by Pc</span>
+      </div>
+
+      <article class="card high">
+        <div class="card-head">
+          <span>DEBRIS-7714</span>
+          <span class="badge high">HIGH</span>
+        </div>
+        <div class="metrics-row">
+          <span>in 41 h</span>
+          <span>0.42 km</span>
+          <span>Pc 1 in 3,125</span>
+        </div>
+        <p class="explain">DEBRIS-7714 may pass 0.42 km from ISS (ZARYA) in 41 hours (estimated risk 1 in 3,125).</p>
+      </article>
+
+      <article class="card watch">
+        <div class="card-head">
+          <span>ROCKET-BODY-02</span>
+          <span class="badge watch">WATCH</span>
+        </div>
+        <div class="metrics-row">
+          <span>in 58 h</span>
+          <span>1.90 km</span>
+          <span>Pc 1 in 125,000</span>
+        </div>
+        <p class="explain">ROCKET-BODY-02 may pass 1.9 km from ISS (ZARYA) in 58 hours (estimated risk 1 in 125,000).</p>
+      </article>
+
+      <article class="card low">
+        <div class="card-head">
+          <span>SAT-C</span>
+          <span class="badge low">LOW</span>
+        </div>
+        <div class="metrics-row">
+          <span>in 66 h</span>
+          <span>6.30 km</span>
+          <span>Pc 1 in 47.6M</span>
+        </div>
+        <p class="explain">SAT-C may pass 6.3 km from ISS (ZARYA) in 66 hours (estimated risk 1 in 47,619,048).</p>
+      </article>
+    </section>
+
+    <section class="panel globe-stage">
+      <div class="globe-sphere">
+        <div class="orbit-ring"></div>
+        <div class="encounter-dot" title="Close approach"></div>
+      </div>
+      <div class="globe-caption">3D CesiumJS Globe Viewport — ISS (ZARYA) vs DEBRIS-7714</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Avoidance Burn Plan</span>
+      </div>
+      <button class="btn-primary" type="button">Plan avoidance burn</button>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">Delta-v (along-track)</div>
+          <div class="big-stat">0.42 m/s</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Propellant</div>
+          <div class="big-stat">2.9 g</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Pc Before</div>
+          <div class="big-stat" style="color: var(--risk-high); font-size: 1.25rem;">3.2e-4</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Pc After</div>
+          <div class="big-stat" style="color: var(--risk-low); font-size: 1.25rem;">4.1e-7</div>
+        </div>
+      </div>
+      <div class="badge ok">Re-screen: no new conjunction</div>
+      <p class="disclaimer">Estimated. Decision support only.</p>
+    </section>
+  </main>
+
+  <footer class="summary-bar">
+    <span><strong>Alert:</strong> DEBRIS-7714 passes 0.42 km from ISS (ZARYA) in 41 h — 0.42 m/s along-track burn reduces Pc below 1e-6.</span>
+    <span style="color: var(--text-muted);">Estimated. Decision support only.</span>
+  </footer>
+</body>
+</html>
