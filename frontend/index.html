@@ -248,6 +248,582 @@
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
+
+    /* Burn Panel & Animated Pc Bars */
+    .burn-loading-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(79, 70, 229, 0.14);
+      border: 1px solid rgba(79, 70, 229, 0.4);
+      border-radius: var(--radius-card);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+    }
+    .burn-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .burn-error-box {
+      background: var(--risk-high-bg);
+      border: 1px solid var(--risk-high);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+    .burn-error-title {
+      color: var(--risk-high);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+    .burn-error-desc {
+      color: var(--text-body);
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+    .burn-retry-btn {
+      align-self: flex-start;
+      margin-top: 4px;
+      background: rgba(239, 68, 68, 0.22);
+      color: #fff;
+      border: 1px solid var(--risk-high);
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .burn-retry-btn:hover {
+      background: var(--risk-high);
+    }
+    .pc-bars-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+    }
+    .pc-bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pc-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+    }
+    .pc-bar-title {
+      color: var(--text-muted);
+    }
+    .pc-bar-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text-title);
+    }
+    .pc-bar-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(5, 7, 15, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      position: relative;
+    }
+    .pc-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pc-bar-fill.before {
+      background: linear-gradient(90deg, #F59E0B, var(--risk-high));
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+    }
+    .pc-bar-fill.after {
+      background: linear-gradient(90deg, #10B981, var(--risk-low));
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.45);
+    }
+    .risk-reduction-pill {
+      font-size: 0.75rem;
+      color: var(--risk-low);
+      background: var(--risk-low-bg);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .rescreen-badge {
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .rescreen-amber-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--risk-watch-bg);
+      border: 1px solid var(--risk-watch);
+      border-radius: var(--radius-card);
+      padding: 10px 12px;
+    }
+    .rescreen-amber-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--risk-watch);
+    }
+    .rescreen-amber-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .rescreen-amber-item {
+      background: var(--bg-panel-elevated);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rescreen-amber-item-title {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--text-title);
+      font-size: 0.8rem;
+    }
+
+    /* Space Weather Telemetry Chip & Controls */
+    .weather-container {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .weather-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: help;
+      position: relative;
+      transition: all 0.25s ease;
+      user-select: none;
+    }
+    .weather-chip .weather-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .weather-chip .weather-status {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .weather-chip .weather-metrics {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      opacity: 0.9;
+      padding-left: 6px;
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .weather-chip.quiet {
+      background: var(--risk-low-bg);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--risk-low);
+    }
+    .weather-chip.quiet .weather-dot {
+      background: var(--risk-low);
+      box-shadow: 0 0 8px var(--risk-low);
+    }
+    .weather-chip.active {
+      background: var(--risk-watch-bg);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: var(--risk-watch);
+    }
+    .weather-chip.active .weather-dot {
+      background: var(--risk-watch);
+      box-shadow: 0 0 8px var(--risk-watch);
+    }
+    .weather-chip.storm {
+      background: var(--risk-high-bg);
+      border: 1px solid var(--risk-high);
+      color: #ff6b6b;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+      animation: stormPulse 2s ease-in-out infinite alternate;
+    }
+    .weather-chip.storm .weather-dot {
+      background: var(--risk-high);
+      box-shadow: 0 0 12px var(--risk-high);
+    }
+    @keyframes stormPulse {
+      0% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+      100% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.65); }
+    }
+    .weather-sim-tag {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fff;
+      border: 1px solid var(--risk-high);
+      border-radius: var(--radius-pill);
+      padding: 1px 7px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      animation: simBadgePulse 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes simBadgePulse {
+      0% { opacity: 0.8; }
+      100% { opacity: 1; }
+    }
+    .btn-storm-toggle {
+      background: var(--bg-panel-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 7px 13px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn-storm-toggle:hover {
+      color: var(--text-title);
+      border-color: var(--accent-cyan);
+    }
+    .btn-storm-toggle.active {
+      background: rgba(239, 68, 68, 0.16);
+      color: #ff6b6b;
+      border-color: var(--risk-high);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+    }
+    .weather-chip .weather-tooltip-text {
+      visibility: hidden;
+      opacity: 0;
+      width: 280px;
+      background: #090D24;
+      color: var(--text-title);
+      text-align: left;
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      font-weight: normal;
+      line-height: 1.4;
+      position: absolute;
+      z-index: 100;
+      top: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .weather-chip:hover .weather-tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+    .card.escalated {
+      border-color: var(--risk-high) !important;
+      border-left: 4px solid var(--risk-high) !important;
+      animation: stormEscalatePulse 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes stormEscalatePulse {
+      0% {
+        box-shadow: 0 0 4px rgba(239, 68, 68, 0.3);
+        border-color: var(--risk-high);
+      }
+      50% {
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.65), 0 0 6px #F59E0B;
+        border-color: #ff7675;
+      }
+      100% {
+        box-shadow: 0 0 4px rgba(239, 68, 68, 0.3);
+        border-color: var(--risk-high);
+      }
+    }
+    .escalated-note-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      color: #ff8585;
+      font-weight: 600;
+    }
+    .escalated-icon {
+      font-size: 0.8rem;
+    }
+    .escalated-text {
+      font-weight: 700;
+    }
+    .escalated-transition {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      margin-left: auto;
+    }
+
+    /* Conjunction Card Expandable "How we estimated this" Drawer */
+    .card-drawer-container {
+      margin-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 6px;
+    }
+    .btn-drawer-toggle {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+      transition: color 0.15s ease;
+      user-select: none;
+    }
+    .btn-drawer-toggle:hover {
+      color: var(--accent-cyan);
+    }
+    .drawer-chevron {
+      font-size: 0.65rem;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+    .btn-drawer-toggle.open .drawer-chevron {
+      transform: rotate(90deg);
+    }
+    .estimation-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: rgba(5, 7, 15, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 0.74rem;
+    }
+    .drawer-metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-sigma-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+    .drawer-note-text {
+      color: var(--text-body);
+      font-size: 0.72rem;
+      line-height: 1.35;
+    }
+    .drawer-disclaimer-text {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 0.68rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+      padding-top: 4px;
+      margin-top: 2px;
+    }
+
+    /* Burn Panel: Fuel Efficiency & Alternatives */
+    .fuel-efficiency-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-panel);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+    }
+    .fuel-efficiency-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .fuel-efficiency-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .burn-lead-pill {
+      background: rgba(79, 195, 247, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(79, 195, 247, 0.4);
+      border-radius: var(--radius-pill);
+      padding: 2px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .fuel-headline-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .fuel-g-large {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-title);
+      line-height: 1.1;
+    }
+    .fuel-savings-badge {
+      background: var(--risk-low-bg);
+      color: var(--risk-low);
+      border: 1px solid var(--risk-low);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .propulsion-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-body);
+    }
+    .propulsion-val {
+      color: var(--text-title);
+      font-weight: 600;
+    }
+    .fuel-comparison-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(5, 7, 15, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .fuel-bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fuel-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .fuel-bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(10, 14, 38, 0.9);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      position: relative;
+    }
+    .fuel-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      transition: width 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fuel-bar-fill.our-plan {
+      background: linear-gradient(90deg, #10B981, var(--risk-low));
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+    }
+    .fuel-bar-fill.naive {
+      background: linear-gradient(90deg, #F59E0B, var(--risk-high));
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+    }
+    .alternatives-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .alternatives-title {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .alternatives-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .alt-row {
+      display: grid;
+      grid-template-columns: 68px 58px 52px 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      background: rgba(20, 25, 66, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+    }
+    .alt-row.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(79, 195, 247, 0.12);
+    }
+    .alt-lead {
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+    .alt-dv {
+      color: var(--text-title);
+    }
+    .alt-fuel {
+      color: var(--risk-low);
+    }
+    .alt-note {
+      font-family: var(--font-sans);
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.7rem;
+    }
   </style>
 </head>
 <body>
@@ -257,6 +833,31 @@
       <span>KESSLER GUARD</span>
       <span id="demoTag" class="demo-tag" style="display: none;">DEMO MODE</span>
     </div>
+
+    <!-- Space Weather Telemetry Chip & Solar Storm Toggle -->
+    <div class="weather-container">
+      <div
+        id="spaceWeatherChip"
+        class="weather-chip quiet"
+        title="Solar activity heats the upper atmosphere, which increases drag and makes orbit predictions less certain."
+        tabindex="0"
+        role="status"
+        aria-label="Space weather status"
+      >
+        <span class="weather-dot"></span>
+        <span id="weatherStatusText" class="weather-status">Space weather: QUIET</span>
+        <span id="weatherMetricsText" class="weather-metrics">Kp 1.7 · F10.7 132</span>
+        <span id="weatherSimulatedTag" class="weather-sim-tag" style="display: none;">SIMULATED</span>
+        <div class="weather-tooltip-text" id="weatherTooltipText">
+          Solar activity heats the upper atmosphere, which increases drag and makes orbit predictions less certain.
+        </div>
+      </div>
+      <button id="simulateStormBtn" class="btn-storm-toggle" type="button" title="Toggle solar storm simulation">
+        <span class="storm-btn-icon">⚡</span>
+        <span class="storm-btn-text">Simulate solar storm</span>
+      </button>
+    </div>
+
     <div class="controls">
       <select id="satSelect" aria-label="Satellite">
         <option value="25544">Loading satellites...</option>
@@ -288,28 +889,132 @@
     <section class="panel" id="burnPanel">
       <div class="panel-title">
         <span>Avoidance Burn Plan</span>
+        <span id="burnStatusBadge" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500;">Awaiting selection</span>
       </div>
-      <button class="btn-primary" id="planBurnBtn" type="button">Plan avoidance burn</button>
+
+      <button class="btn-primary" id="planBurnBtn" type="button" disabled>
+        Plan avoidance burn
+      </button>
+
+      <!-- Loading State Indicator -->
+      <div id="burnLoadingState" class="burn-loading-box" style="display: none;">
+        <span class="burn-spinner"></span>
+        <span>Computing delta-v maneuver &amp; re-screening...</span>
+      </div>
+
+      <!-- Error State Notification -->
+      <div id="burnErrorState" class="burn-error-box" style="display: none;">
+        <div class="burn-error-title">
+          <span>⚠️ Maneuver Computation Failed</span>
+        </div>
+        <div class="burn-error-desc" id="burnErrorMessage">
+          Failed to calculate burn maneuver.
+        </div>
+        <button class="burn-retry-btn" id="burnRetryBtn" type="button">Retry Maneuver</button>
+      </div>
+
+      <!-- Delta-v & Propellant Metrics -->
       <div class="stat-grid" id="burnStats">
         <div class="stat-box">
           <div class="stat-label">Delta-v (along-track)</div>
           <div class="big-stat" id="statDv">--</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Propellant</div>
+          <div class="stat-label">Propellant (fuel)</div>
           <div class="big-stat" id="statFuel">--</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Pc Before</div>
-          <div class="big-stat" id="statPcBefore" style="color: var(--risk-high); font-size: 1.25rem;">--</div>
+      </div>
+
+      <!-- Fuel Efficiency Section -->
+      <div id="fuelEfficiencySection" class="fuel-efficiency-container" style="display: none;">
+        <div class="fuel-efficiency-header">
+          <span class="fuel-efficiency-title">Fuel Efficiency &amp; Tradeoffs</span>
+          <span id="burnLeadBadge" class="burn-lead-pill">Burn T - 18 h</span>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Pc After</div>
-          <div class="big-stat" id="statPcAfter" style="color: var(--risk-low); font-size: 1.25rem;">--</div>
+
+        <div class="fuel-headline-row">
+          <div>
+            <div class="stat-label">Optimized Fuel Mass</div>
+            <div class="fuel-g-large" id="fuelGLarge">--</div>
+          </div>
+          <div id="fuelSavingsBadge" class="fuel-savings-badge">
+            --% less fuel
+          </div>
+        </div>
+
+        <div class="propulsion-row">
+          <span class="stat-label">Propulsion:</span>
+          <span id="propulsionTypeVal" class="propulsion-val">Cold gas (CubeSat thruster)</span>
+        </div>
+
+        <!-- Two-bar comparison: Our plan vs Last-minute burn -->
+        <div class="fuel-comparison-box">
+          <div class="fuel-bar-group">
+            <div class="fuel-bar-labels">
+              <span>Our plan</span>
+              <span id="fuelOurPlanVal" style="color: var(--risk-low); font-weight: 700;">--</span>
+            </div>
+            <div class="fuel-bar-track">
+              <div id="fuelBarOurPlan" class="fuel-bar-fill our-plan" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="fuel-bar-group">
+            <div class="fuel-bar-labels">
+              <span>Last-minute burn</span>
+              <span id="fuelNaiveVal" style="color: var(--risk-watch); font-weight: 700;">--</span>
+            </div>
+            <div class="fuel-bar-track">
+              <div id="fuelBarNaive" class="fuel-bar-fill naive" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alternatives list (lead time, dv, fuel, note) -->
+        <div class="alternatives-box">
+          <div class="alternatives-title">Timing Alternatives (Lead time · Delta-v · Fuel · Strategy)</div>
+          <div id="alternativesList" class="alternatives-list">
+            <!-- Small rows rendered dynamically -->
+          </div>
         </div>
       </div>
-      <div id="rescreenBadge" class="badge ok" style="display: none;">Re-screen: no new conjunction</div>
-      <div id="rescreenList" style="display: none;"></div>
+
+      <!-- Pc Before and After Animated Bars -->
+      <div class="pc-bars-container" id="pcBarsContainer">
+        <div class="pc-bar-group">
+          <div class="pc-bar-header">
+            <span class="pc-bar-title">Pc Before Burn</span>
+            <span class="pc-bar-val" id="pcBeforeVal">--</span>
+          </div>
+          <div class="pc-bar-track">
+            <div class="pc-bar-fill before" id="pcBarBeforeFill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="pc-bar-group">
+          <div class="pc-bar-header">
+            <span class="pc-bar-title">Pc After Burn</span>
+            <span class="pc-bar-val" id="pcAfterVal">--</span>
+          </div>
+          <div class="pc-bar-track">
+            <div class="pc-bar-fill after" id="pcBarAfterFill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="riskReductionPill" class="risk-reduction-pill" style="display: none;"></div>
+      </div>
+
+      <!-- Re-screen status: Green Badge OR Amber List -->
+      <div id="rescreenBadge" class="badge ok rescreen-badge" style="display: none;">Re-screen: no new conjunction</div>
+
+      <div id="rescreenAmberSection" class="rescreen-amber-container" style="display: none;">
+        <div class="rescreen-amber-header">
+          <span>⚠️ Re-screen: New Conjunctions Detected</span>
+          <span class="badge watch" id="rescreenCountBadge">0 NEW</span>
+        </div>
+        <div id="rescreenList" class="rescreen-amber-list"></div>
+      </div>
+
       <p class="disclaimer">Estimated. Decision support only.</p>
     </section>
   </main>
