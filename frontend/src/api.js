@@ -92,7 +92,7 @@ export async function getOrbit(noradId, minutes = 100) {
 export async function getConjunctions(noradId, hours = 72, weather = null) {
   const weatherParam = weather ? `&weather=${encodeURIComponent(weather)}` : '';
   if (!USE_MOCK) {
-    return await fetchJson(`/conjunctions?norad_id=${noradId}&hours=${hours}${weatherParam}`, {}, 45000);
+    return await fetchJson(`/conjunctions?norad_id=${noradId}&hours=${hours}${weatherParam}`, {}, 120000);
   }
   if (weather === 'storm') {
     return mockConjunctions.map((conj) => (

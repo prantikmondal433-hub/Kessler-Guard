@@ -867,7 +867,7 @@
     </div>
   </header>
 
-  <div id="apiErrorBanner" role="alert" style="display: none; background: rgba(239, 68, 68, 0.16); border: 1px solid var(--risk-high); border-radius: var(--radius-card); padding: 8px 14px; color: #fff; font-size: 0.85rem; align-items: center; justify-content: space-between; gap: 12px;">
+  <div id="apiErrorBanner" role="alert" style="display: none; position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 1000; max-width: 720px; width: calc(100% - 32px); background: rgba(20, 14, 24, 0.96); border: 1px solid var(--risk-high); border-radius: var(--radius-card); padding: 10px 16px; color: #fff; font-size: 0.85rem; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);">
     <span id="apiErrorText">Backend connection issue.</span>
     <button id="apiErrorDismiss" type="button" style="background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 0.75rem;">Dismiss</button>
   </div>
