@@ -386,8 +386,11 @@ export function renderBurnSuccess(burnResult) {
   // Show Risk Reduction Pill
   if (elements.riskReductionPill && pcBefore > 0) {
     const reduction = Math.max(0, ((pcBefore - pcAfter) / pcBefore) * 100);
-    const foldChange = pcAfter > 0 ? Math.round(pcBefore / pcAfter) : 1000;
-    elements.riskReductionPill.textContent = `✓ ${reduction.toFixed(2)}% Risk Reduction (${foldChange.toLocaleString()}× safer)`;
+    const foldChange = pcAfter > 0 ? Math.round(pcBefore / pcAfter) : Infinity;
+    const foldText = !Number.isFinite(foldChange) || foldChange >= 1_000_000
+      ? '>1,000,000× safer'
+      : `${foldChange.toLocaleString('en-US')}× safer`;
+    elements.riskReductionPill.textContent = `✓ ${reduction.toFixed(2)}% Risk Reduction (${foldText})`;
     elements.riskReductionPill.style.display = 'block';
   }
 

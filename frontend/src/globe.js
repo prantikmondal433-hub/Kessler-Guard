@@ -264,7 +264,7 @@ export function showEncounter(conjunction) {
       outlineWidth: 2
     },
     label: {
-      text: `⚠ CLOSE APPROACH (${conjunction.miss_km} km)\nTCA: ${new Date(conjunction.tca_iso).toUTCString().slice(17, 22)} UTC`,
+      text: `⚠ CLOSE APPROACH (${typeof conjunction.miss_km === 'number' ? conjunction.miss_km.toFixed(2) : conjunction.miss_km} km)\nTCA: ${new Date(conjunction.tca_iso).toUTCString().slice(17, 22)} UTC`,
       font: 'bold 12px "JetBrains Mono", monospace',
       style: LabelStyle.FILL_AND_OUTLINE,
       fillColor: cesiumColor,

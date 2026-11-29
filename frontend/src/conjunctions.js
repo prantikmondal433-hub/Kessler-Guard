@@ -9,6 +9,9 @@
 export function formatPcOdds(pc) {
   if (!pc || pc <= 0) return 'negligible';
   const odds = Math.round(1 / pc);
+  if (!Number.isFinite(odds) || odds >= 1_000_000_000) {
+    return '1 in >1B';
+  }
   if (odds >= 1_000_000) {
     const millions = (odds / 1_000_000).toFixed(1).replace(/\.0$/, '');
     return `1 in ${millions}M`;
@@ -85,7 +88,7 @@ export function renderConjunctions(conjunctions, container, onSelect, selectedId
       </div>
       <div class="metrics-row">
         <span>${formatTca(conj.tca_iso, baseIso)}</span>
-        <span>${conj.miss_km} km</span>
+        <span>${typeof conj.miss_km === 'number' ? conj.miss_km.toFixed(2) : conj.miss_km} km</span>
         <span>Pc ${formatPcOdds(conj.pc)}</span>
       </div>
       ${isEscalated ? `
