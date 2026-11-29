@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kessler Guard — Mission Control</title>
+  <link rel="icon" type="image/svg+xml" href="/kessler-guard-icon.svg" />
   <link rel="stylesheet" href="./design-tokens.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,12 +39,12 @@
       letter-spacing: 0.08em;
       font-size: 1.05rem;
     }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      box-shadow: 0 0 12px var(--accent-cyan);
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: block;
+      box-shadow: 0 0 12px rgba(79, 195, 247, 0.35);
     }
     .controls {
       display: flex;
@@ -829,7 +830,7 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
+      <img src="/kessler-guard-icon.svg" alt="Kessler Guard" class="brand-icon" />
       <span>KESSLER GUARD</span>
       <span id="demoTag" class="demo-tag" style="display: none;">DEMO MODE</span>
     </div>

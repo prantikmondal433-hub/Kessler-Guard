@@ -13,9 +13,35 @@ import {
   HeadingPitchRange,
   BoundingSphere,
   CallbackProperty,
-  LabelStyle
+  LabelStyle,
+  VerticalOrigin,
+  HorizontalOrigin
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
+
+const GREEN_SATELLITE_SVG =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <g transform="translate(32 32) rotate(-25)">
+        <!-- Left solar wing -->
+        <rect x="-28" y="-8" width="16" height="16" rx="2" fill="#22C55E" fill-opacity="0.28" stroke="#4ADE80" stroke-width="2" />
+        <line x1="-20" y1="-8" x2="-20" y2="8" stroke="#4ADE80" stroke-width="1.3" />
+        <line x1="-28" y1="0" x2="-12" y2="0" stroke="#4ADE80" stroke-width="1.3" />
+        <!-- Right solar wing -->
+        <rect x="12" y="-8" width="16" height="16" rx="2" fill="#22C55E" fill-opacity="0.28" stroke="#4ADE80" stroke-width="2" />
+        <line x1="20" y1="-8" x2="20" y2="8" stroke="#4ADE80" stroke-width="1.3" />
+        <line x1="12" y1="0" x2="28" y2="0" stroke="#4ADE80" stroke-width="1.3" />
+        <!-- Strut & central spacecraft bus -->
+        <line x1="-12" y1="0" x2="12" y2="0" stroke="#86EFAC" stroke-width="2" />
+        <rect x="-7" y="-7" width="14" height="14" rx="3" fill="#052E16" stroke="#4ADE80" stroke-width="2.2" />
+        <circle cx="0" cy="0" r="2.6" fill="#4ADE80" />
+        <!-- Antenna -->
+        <line x1="0" y1="7" x2="0" y2="14" stroke="#86EFAC" stroke-width="2" />
+        <path d="M -5 14 Q 0 18 5 14" stroke="#4ADE80" stroke-width="2" fill="none" />
+      </g>
+    </svg>
+  `);
 
 let viewer = null;
 let currentOrbitEntity = null;
@@ -113,17 +139,18 @@ export function drawOrbit(trackPoints, satName = 'Primary Satellite') {
   currentSatEntity = viewer.entities.add({
     name: satName,
     position: satPos,
-    point: {
-      pixelSize: 10,
-      color: Color.fromCssColorString('#4FC3F7'),
-      outlineColor: Color.WHITE,
-      outlineWidth: 2
+    billboard: {
+      image: GREEN_SATELLITE_SVG,
+      width: 40,
+      height: 40,
+      verticalOrigin: VerticalOrigin.CENTER,
+      horizontalOrigin: HorizontalOrigin.CENTER
     },
     label: {
       text: satName,
       font: '12px "JetBrains Mono", monospace',
       fillColor: Color.WHITE,
-      pixelOffset: new Cartesian2(0, -18),
+      pixelOffset: new Cartesian2(0, -24),
       showBackground: true,
       backgroundColor: Color.fromCssColorString('rgba(14, 18, 48, 0.85)')
     }
