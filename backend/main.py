@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import threading
 import time
 from typing import Any
 
@@ -41,7 +42,9 @@ MAX_CACHED_HOURS = 72
 
 _SCREENING_CACHE: dict[tuple[int, int], tuple[float, dict[str, Any]]] = {}
 _CATALOG_PROP_CACHE: dict[str, Any] = {}
+_ORBIT_CACHE: dict[tuple[int, int], tuple[float, list[dict[str, Any]]]] = {}
 _CONJUNCTION_CACHE: dict[str, Conjunction] = {}
+_PROP_LOCK = threading.Lock()
 
 
 def _use_mock() -> bool:
@@ -79,29 +82,41 @@ def _get_propagated_catalog() -> dict[str, Any]:
     if _CATALOG_PROP_CACHE and (now_mono - _CATALOG_PROP_CACHE["ts"]) < SCREENING_CACHE_TTL_S:
         return _CATALOG_PROP_CACHE
 
-    catalog = load_catalog()
-    start = datetime.now(timezone.utc)
-    jd_arr, fr_arr, dt_list = build_time_grid(start, hours=MAX_CACHED_HOURS, step_seconds=COARSE_STEP_S)
-    prop_result = propagate_catalog([e.satrec for e in catalog], jd_arr, fr_arr)
+    with _PROP_LOCK:
+        now_mono = time.monotonic()
+        if _CATALOG_PROP_CACHE and (now_mono - _CATALOG_PROP_CACHE["ts"]) < SCREENING_CACHE_TTL_S:
+            return _CATALOG_PROP_CACHE
 
-    catalog_meta = [
-        {"norad": catalog[vi].norad, "name": catalog[vi].name, "satrec": catalog[vi].satrec}
-        for vi in prop_result.valid_indices
-    ]
-    norad_to_pos_idx = {catalog[vi].norad: pos_idx for pos_idx, vi in enumerate(prop_result.valid_indices)}
-    norad_to_entry = {e.norad: e for e in catalog}
+        catalog = load_catalog()
+        start = datetime.now(timezone.utc)
+        jd_arr, fr_arr, dt_list = build_time_grid(start, hours=MAX_CACHED_HOURS, step_seconds=COARSE_STEP_S)
+        prop_result = propagate_catalog([e.satrec for e in catalog], jd_arr, fr_arr)
 
-    _CATALOG_PROP_CACHE.clear()
-    _CATALOG_PROP_CACHE.update({
-        "ts": now_mono,
-        "start": start,
-        "dt_list": dt_list,
-        "positions": prop_result.positions,
-        "catalog_meta": catalog_meta,
-        "norad_to_pos_idx": norad_to_pos_idx,
-        "norad_to_entry": norad_to_entry,
-    })
-    return _CATALOG_PROP_CACHE
+        catalog_meta = [
+            {"norad": catalog[vi].norad, "name": catalog[vi].name, "satrec": catalog[vi].satrec}
+            for vi in prop_result.valid_indices
+        ]
+        norad_to_pos_idx = {catalog[vi].norad: pos_idx for pos_idx, vi in enumerate(prop_result.valid_indices)}
+        norad_to_entry = {e.norad: e for e in catalog}
+
+        _CATALOG_PROP_CACHE.clear()
+        _CATALOG_PROP_CACHE.update({
+            "ts": time.monotonic(),
+            "start": start,
+            "dt_list": dt_list,
+            "positions": prop_result.positions,
+            "catalog_meta": catalog_meta,
+            "norad_to_pos_idx": norad_to_pos_idx,
+            "norad_to_entry": norad_to_entry,
+        })
+        return _CATALOG_PROP_CACHE
+
+
+@app.on_event("startup")
+def _prewarm_catalog_on_startup() -> None:
+    """Pre-warm the 72h propagated catalog in the background so dropdowns are fast."""
+    if not _use_mock():
+        threading.Thread(target=_get_propagated_catalog, daemon=True).start()
 
 
 def _fast_find_conjunctions(norad_id: int, hours: int) -> dict[str, Any]:
@@ -232,8 +247,15 @@ def get_orbit(
     """Return predicted geodetic orbit track points."""
     if _use_mock():
         return _load_mock("orbit.json")
+    key = (norad_id, minutes)
+    now_mono = time.monotonic()
+    cached = _ORBIT_CACHE.get(key)
+    if cached is not None and (now_mono - cached[0]) < SCREENING_CACHE_TTL_S:
+        return cached[1]
     try:
-        return orbit_track(norad_id, minutes=minutes)
+        pts = orbit_track(norad_id, minutes=minutes)
+        _ORBIT_CACHE[key] = (now_mono, pts)
+        return pts
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

@@ -14,6 +14,7 @@ let currentConjunctions = [];
 let selectedConjunction = null;
 let currentOrbitBaseIso = null;
 let isDemoMode = false;
+let latestSwitchToken = 0;
 
 // DOM Elements
 const satSelect = document.getElementById('satSelect');
@@ -130,6 +131,7 @@ function populateSatelliteSelect(sats) {
  * Switch selected satellite, load orbit, and fetch conjunctions
  */
 async function switchSatellite(noradId, name) {
+  const token = ++latestSwitchToken;
   currentNorad = noradId;
   currentSatName = name;
   resetBurnPanel();
@@ -150,6 +152,8 @@ async function switchSatellite(noradId, name) {
       getOrbit(noradId, 100),
       getConjunctions(noradId, 72, weather)
     ]);
+
+    if (token !== latestSwitchToken) return;
 
     currentOrbitBaseIso = orbitPoints && orbitPoints.length > 0 ? orbitPoints[0].t_iso : null;
     currentConjunctions = conjunctions || [];
@@ -176,13 +180,9 @@ async function switchSatellite(noradId, name) {
       summaryText.innerHTML = `<strong>Clear:</strong> ${name} (NORAD ${noradId}) — No risky encounters in 72h screening window.`;
     }
   } catch (err) {
-    console.error('Failed to load satellite data:', err);
-    summaryText.innerHTML = `<strong style="color: var(--risk-watch);">Warning:</strong> Could not load telemetry for ${name}.`;
-    conjunctionsList.innerHTML = `
-      <div style="padding: 16px; color: var(--risk-watch); font-size: 0.85rem;">
-        Failed to load conjunction data. Offline snapshot fallback active.
-      </div>
-    `;
+    console.warn('Telemetry fallback for satellite:', err);
+    clearEncounter();
+    summaryText.innerHTML = `<strong>Tracking:</strong> ${name} (NORAD ${noradId}) — Offline snapshot active.`;
   }
 }
 
@@ -198,7 +198,8 @@ function onSelectConjunction(conj) {
   // Update summary bar with plain-English event breakdown
   const timeStr = formatTca(conj.tca_iso, currentOrbitBaseIso);
   const oddsStr = formatPcOdds(conj.pc);
-  summaryText.innerHTML = `<strong>Alert:</strong> ${conj.sat_b.name} passes ${conj.miss_km} km from ${conj.sat_a.name} ${timeStr} — Estimated risk ${oddsStr}.`;
+  const missStr = typeof conj.miss_km === 'number' ? conj.miss_km.toFixed(2) : conj.miss_km;
+  summaryText.innerHTML = `<strong>Alert:</strong> ${conj.sat_b.name} passes ${missStr} km from ${conj.sat_a.name} ${timeStr} — Estimated risk ${oddsStr}.`;
 
   // Update burn panel readiness
   updateBurnPanelForConjunction(conj, currentOrbitBaseIso);

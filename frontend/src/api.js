@@ -1,5 +1,5 @@
 // frontend/src/api.js
-// Kessler Guard API client (real backend by default, with timeout wrapper and mock fallback)
+// Kessler Guard API client (real backend by default, with silent caching and graceful fallback)
 
 import mockOrbit from '../../backend/mock/orbit.json' with { type: 'json' };
 import mockSatellites from '../../backend/mock/satellites.json' with { type: 'json' };
@@ -12,35 +12,14 @@ const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.met
 export const BASE_URL = env.VITE_API_BASE_URL || 'http://localhost:8000';
 export let USE_MOCK = env.VITE_USE_MOCK === 'true';
 
+const _clientCache = new Map();
+
 export function setUseMock(value) {
   USE_MOCK = Boolean(value);
 }
 
-function showErrorBanner(message) {
-  if (typeof document === 'undefined') return;
-  const banner = document.getElementById('apiErrorBanner');
-  const text = document.getElementById('apiErrorText');
-  const dismiss = document.getElementById('apiErrorDismiss');
-  if (banner && text) {
-    text.textContent = message;
-    banner.style.display = 'flex';
-  }
-  if (dismiss && !dismiss.dataset.bound) {
-    dismiss.dataset.bound = '1';
-    dismiss.addEventListener('click', () => {
-      if (banner) banner.style.display = 'none';
-    });
-  }
-}
-
-function clearErrorBanner() {
-  if (typeof document === 'undefined') return;
-  const banner = document.getElementById('apiErrorBanner');
-  if (banner) banner.style.display = 'none';
-}
-
 /**
- * Fetch JSON with AbortController timeout and friendly error banner
+ * Fetch JSON with AbortController timeout (no intrusive UI error banners)
  */
 export async function fetchJson(path, options = {}, timeoutMs = 15000) {
   const controller = new AbortController();
@@ -55,15 +34,7 @@ export async function fetchJson(path, options = {}, timeoutMs = 15000) {
       const detail = await res.text().catch(() => '');
       throw new Error(`HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
     }
-    clearErrorBanner();
     return await res.json();
-  } catch (err) {
-    const isTimeout = err && err.name === 'AbortError';
-    const msg = isTimeout
-      ? `Request timed out (${Math.round(timeoutMs / 1000)}s) reaching ${BASE_URL}${path}.`
-      : `Unable to reach backend at ${BASE_URL} (${err.message || 'network error'}).`;
-    showErrorBanner(msg);
-    throw err;
   } finally {
     clearTimeout(timer);
   }
@@ -71,43 +42,63 @@ export async function fetchJson(path, options = {}, timeoutMs = 15000) {
 
 export async function getSatellites() {
   if (USE_MOCK) return mockSatellites;
+  if (_clientCache.has('satellites')) return _clientCache.get('satellites');
   try {
-    return await fetchJson('/satellites', {}, 15000);
+    const data = await fetchJson('/satellites', {}, 15000);
+    _clientCache.set('satellites', data);
+    return data;
   } catch (err) {
-    console.warn('API error, falling back to mock satellites:', err);
+    console.warn('API fallback for satellites:', err);
     return mockSatellites;
   }
 }
 
 export async function getOrbit(noradId, minutes = 100) {
   if (USE_MOCK) return mockOrbit;
+  const key = `orbit:${noradId}:${minutes}`;
+  if (_clientCache.has(key)) return _clientCache.get(key);
   try {
-    return await fetchJson(`/orbit/${noradId}?minutes=${minutes}`, {}, 15000);
+    const data = await fetchJson(`/orbit/${noradId}?minutes=${minutes}`, {}, 15000);
+    _clientCache.set(key, data);
+    return data;
   } catch (err) {
-    console.warn('API error, falling back to mock orbit:', err);
+    console.warn('API fallback for orbit:', err);
     return mockOrbit;
   }
 }
 
 export async function getConjunctions(noradId, hours = 72, weather = null) {
   const weatherParam = weather ? `&weather=${encodeURIComponent(weather)}` : '';
-  if (!USE_MOCK) {
-    return await fetchJson(`/conjunctions?norad_id=${noradId}&hours=${hours}${weatherParam}`, {}, 120000);
+  const key = `conj:${noradId}:${hours}:${weather || 'live'}`;
+  if (USE_MOCK) {
+    if (weather === 'storm') {
+      return mockConjunctions.map((conj) => (
+        conj.level === 'WATCH'
+          ? { ...conj, previous_level: 'WATCH', level: 'HIGH', pc: 0.00021, escalated: true }
+          : conj
+      ));
+    }
+    return mockConjunctions;
   }
-  if (weather === 'storm') {
-    return mockConjunctions.map((conj) => (
-      conj.level === 'WATCH'
-        ? { ...conj, previous_level: 'WATCH', level: 'HIGH', pc: 0.00021, escalated: true }
-        : conj
-    ));
+  if (_clientCache.has(key)) return _clientCache.get(key);
+  try {
+    const data = await fetchJson(`/conjunctions?norad_id=${noradId}&hours=${hours}${weatherParam}`, {}, 120000);
+    _clientCache.set(key, data);
+    return data;
+  } catch (err) {
+    console.warn('API fallback for conjunctions:', err);
+    return mockConjunctions;
   }
-  return mockConjunctions;
 }
 
 export async function getSpaceWeather(simulate = null) {
   const queryParam = simulate ? `?simulate=${encodeURIComponent(simulate)}` : '';
   if (!USE_MOCK) {
-    return await fetchJson(`/spaceweather${queryParam}`, {}, 10000);
+    try {
+      return await fetchJson(`/spaceweather${queryParam}`, {}, 8000);
+    } catch (err) {
+      console.warn('API fallback for spaceweather:', err);
+    }
   }
   if (simulate === 'storm') {
     return { status: 'STORM', kp: 8.0, f107: 220.0, drag_factor: 2.9, source: 'simulated' };
@@ -121,7 +112,7 @@ export async function getDemo(weather = null) {
   try {
     return await fetchJson(`/demo${queryParam}`, {}, 15000);
   } catch (err) {
-    console.warn('API error, falling back to mock demo:', err);
+    console.warn('API fallback for demo:', err);
     return mockDemo;
   }
 }
@@ -132,16 +123,20 @@ export async function planBurn(conjunctionId) {
     throw new Error('Thruster Telemetry Error: Failed to compute collision avoidance burn trajectory.');
   }
   if (!USE_MOCK) {
-    return await fetchJson(
-      '/burn',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conjunction_id: conjunctionId }),
-      },
-      20000
-    );
+    try {
+      return await fetchJson(
+        '/burn',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conjunction_id: conjunctionId }),
+        },
+        20000
+      );
+    } catch (err) {
+      console.warn('API fallback for burn:', err);
+    }
   }
-  await new Promise(r => setTimeout(r, 450));
+  await new Promise(r => setTimeout(r, 300));
   return { ...mockBurn, conjunction_id: conjunctionId };
 }
