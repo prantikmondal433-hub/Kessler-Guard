@@ -122,14 +122,25 @@ def _parse_entries(gp_list: list[dict[str, Any]]) -> list[CatalogEntry]:
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+_MEM_CATALOG: dict[tuple[str, str], tuple[float, list[CatalogEntry]]] = {}
+_MEM_CACHE_TTL_S = 600.0
+
+
 def load_catalog() -> list[CatalogEntry]:
     """Return the full active-satellite catalog as CatalogEntry objects.
 
     Priority:
-    1. On-disk cache younger than 6 hours.
-    2. Fresh fetch from CelesTrak (then written to cache).
-    3. Offline snapshot committed in the repo.
+    1. In-memory catalog cache (< 10 min) for the active cache/snapshot paths.
+    2. On-disk cache younger than 6 hours.
+    3. Fresh fetch from CelesTrak (5 s timeout, then written to cache).
+    4. Offline snapshot committed in the repo.
     """
+    mem_key = (str(CACHE_PATH), str(SNAPSHOT_PATH))
+    now_mono = time.monotonic()
+    mem_hit = _MEM_CATALOG.get(mem_key)
+    if mem_hit is not None and (now_mono - mem_hit[0]) < _MEM_CACHE_TTL_S:
+        return mem_hit[1]
+
     # 1. Fresh cache
     if _cache_is_fresh():
         log.info("Using fresh TLE cache: %s", CACHE_PATH)
@@ -137,6 +148,7 @@ def load_catalog() -> list[CatalogEntry]:
             gp_list = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
             entries = _parse_entries(gp_list)
             log.info("Loaded %d satellites from cache.", len(entries))
+            _MEM_CATALOG[mem_key] = (now_mono, entries)
             return entries
         except Exception as exc:
             log.warning("Cache read failed (%s); will fetch.", exc)
@@ -144,7 +156,7 @@ def load_catalog() -> list[CatalogEntry]:
     # 2. Fetch from CelesTrak
     log.info("Fetching TLE catalog from CelesTrak...")
     try:
-        resp = httpx.get(CELESTRAK_URL, timeout=30)
+        resp = httpx.get(CELESTRAK_URL, timeout=5.0)
         resp.raise_for_status()
         gp_list = resp.json()
         _DATA.mkdir(parents=True, exist_ok=True)
@@ -154,6 +166,7 @@ def load_catalog() -> list[CatalogEntry]:
         log.info("Fetched and cached %d objects.", len(gp_list))
         entries = _parse_entries(gp_list)
         log.info("Parsed %d valid satellites.", len(entries))
+        _MEM_CATALOG[mem_key] = (now_mono, entries)
         return entries
     except Exception as exc:
         log.warning("CelesTrak fetch failed (%s); falling back to snapshot.", exc)
@@ -163,6 +176,7 @@ def load_catalog() -> list[CatalogEntry]:
     gp_list = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
     entries = _parse_entries(gp_list)
     log.info("Loaded %d satellites from snapshot.", len(entries))
+    _MEM_CATALOG[mem_key] = (now_mono, entries)
     return entries
 
 
